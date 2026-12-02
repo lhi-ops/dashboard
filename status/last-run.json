@@ -1,11 +1,11 @@
 {
-  "generated": "2026-12-01T12:44:34.960Z",
+  "generated": "2026-12-02T04:29:11.046Z",
   "narratives": false,
   "rows": {
     "orgs": 209,
     "locations": 532,
-    "reports": 508,
-    "report_measures": 501,
+    "reports": 510,
+    "report_measures": 503,
     "report_progress": 0,
     "report_impact": 0,
     "projects": 137,
@@ -24,7 +24,7 @@
     "reg_total": 21,
     "reg_demo": 44,
     "reg_origin": 42,
-    "survey": 1783,
-    "mon_visits": 14
+    "survey": 1785,
+    "mon_visits": 0
   }
 }
