@@ -12,14 +12,18 @@
 //      sums, except Household Survey rows, where the household is replaced by a random pseudonym.
 //   3. Case-level distribution codes (one household per record, e.g. resettlement case numbers)
 //      are replaced by a pseudonym.
-//   4. Free text that is kept (project and grant descriptions) has e-mail addresses and phone
-//      numbers removed. Report narratives are left out unless INCLUDE_NARRATIVES=true.
+//   4. Free text that is kept (project and grant descriptions, LHI's sector and type definitions)
+//      has e-mail addresses and phone numbers removed. Text that staff and partners write about
+//      their work can name people, and a script cannot remove names reliably, so it is left out
+//      unless switched on: report narratives (INCLUDE_NARRATIVES=true) and the summaries of
+//      monitoring visits (INCLUDE_VISIT_SUMMARIES=true).
 //   5. Audit. Before writing, the output is scanned for forbidden field names, e-mail addresses
 //      and phone-like numbers. If anything is found the script stops and writes nothing.
 //
 // Usage:   ACTIVITYINFO_TOKEN=... node scripts/fetch-data.mjs
 // Options: INSPECT=true   only list each form's record count and field names (no values), write nothing
-//          INCLUDE_NARRATIVES=true   include report progress / impact text (may name people)
+//          INCLUDE_NARRATIVES=true        include the written parts of reports (may name people)
+//          INCLUDE_VISIT_SUMMARIES=true   include the summaries of monitoring visits (may name people)
 //          AI_FIXTURES=dir   read <form key>.json from a folder instead of the network (tests)
 //          OUT=path          output file (default docs/data.json)
 
@@ -32,6 +36,7 @@ const BASE = (process.env.ACTIVITYINFO_URL || 'https://www.activityinfo.org').re
 const FIXTURES = process.env.AI_FIXTURES || '';
 const INSPECT = process.env.INSPECT === 'true';
 const INCLUDE_NARRATIVES = process.env.INCLUDE_NARRATIVES === 'true';
+const INCLUDE_VISIT_SUMMARIES = process.env.INCLUDE_VISIT_SUMMARIES === 'true';
 const OUT = process.env.OUT || 'docs/data.json';
 
 // Projects whose distributions are recorded per household (the code can be a case number).
@@ -47,9 +52,11 @@ const FORMS = {
   location: { id: 'c7eyaa8mdro14ze1lb', name: 'Location', keep: ['_id', 'location_name', 'location_gps', 'location_gps.latitude', 'location_gps.longitude'], need: ['location_name'] },
   response: { id: 'c2p1fgomdx5q3da1y', name: 'Response', keep: ['_id', 'response_name'], need: ['response_name'] },
   item: { id: 'ciqgnvcmdro14ze1l9', name: 'Item', keep: ['_id', 'item_name'], need: ['item_name'] },
+  sector: { id: 'cqahtpamdx5irmgs', name: 'Sector', keep: ['_id', 'sector_name', 'sector_definition'], need: ['sector_name'] },
+  type: { id: 'cq0e2ocmssou1iv1f', name: 'Type', keep: ['_id', 'type_name', 'type_definition'], need: ['type_name'] },
   grant: { id: 'crny6rvmftlj9f0e', name: 'Grant', keep: ['_id', 'grant_code', 'grant_start', 'grant_end', 'grant_budget', 'grant_description'], need: ['grant_code', 'grant_start'] },
-  report: { id: 'c3gddpxme5h2rcua', name: 'Report', keep: ['_id', 'date', 'report_date', 'report_type', 'project_code_calc', 'mhpss_total_part_hrs', 'mhpss_total_act_hrs', 'pss_unq_part_month', 'mh_unq_part_month', 'med_total_treatments', 'med_total_severe', 'med_uniq_minor', 'med_uniq_adult', 'volunteer_total_hrs', 'ed_adult_activity_hrs', 'ed_uniq_part_adult_total', ...(INCLUDE_NARRATIVES ? ['progress', 'impact'] : [])], need: ['date', 'project_code_calc', 'report_type'] },
-  inkind: { id: 'chkrlrdmdro14ze1lh', name: 'In-Kind Assistance', keep: ['_id', 'date', 'dist_code', 'project_code_calc', 'dist_country', 'dist_location', 'dist_response', 'dist_item_label', 'dist_item_count', 'dist_hh', 'dist_indv', 'dist_indv_adult', 'dist_indv_minor', 'dist_fmv', 'dist_weight_kg'], need: ['date', 'dist_code', 'project_code_calc', 'dist_fmv'] },
+  report: { id: 'c3gddpxme5h2rcua', name: 'Report', keep: ['_id', 'date', 'report_date', 'report_type', 'project_code_calc', 'mhpss_total_part_hrs', 'mhpss_total_act_hrs', 'pss_unq_part_month', 'mh_unq_part_month', 'med_total_treatments', 'med_total_severe', 'med_uniq_minor', 'med_uniq_adult', 'volunteer_total_hrs', 'ed_adult_activity_hrs', 'ed_uniq_part_adult_total', ...(INCLUDE_NARRATIVES ? ['progress', 'impact', 'challenges', 'next_steps'] : [])], need: ['date', 'project_code_calc', 'report_type'] },
+  inkind: { id: 'chkrlrdmdro14ze1lh', name: 'In-Kind Assistance', keep: ['_id', 'date', 'dist_code', 'project_code_calc', 'dist_country', 'dist_location', 'dist_response', 'dist_item_label', 'dist_item_count', 'dist_hh', 'dist_indv', 'dist_indv_adult', 'dist_indv_minor', 'dist_fmv', 'dist_weight_kg', 'dist_revolve_group'], need: ['date', 'dist_code', 'project_code_calc', 'dist_fmv'] },
   itemline: { id: 'cflrslrmdro14ze1kp', name: 'Item Selection', keep: ['_id', 'Parent', '@parent', 'item_ref', 'item_category', 'item_source', 'item_count', 'item_fmv', 'item_weight_kg'], need: ['item_ref', 'item_fmv'] },
   grReport: { id: 'cr8k3rcmdro14ze1kr', name: 'LHI_GR Report', keep: ['_id', 'date', 'project_code_calc', 'mhpss_total_part_hrs', 'mhpss_total_act_hrs', 'volunteer_total_hrs', 'ed_adult_activity_hrs', 'volunteer_poc_nr'], need: ['date', 'project_code_calc'] },
   grVol: { id: 'c6odk42mfrc80izx', name: 'Serres Volunteer Hours', keep: ['_id', 'date', 'volunteer_total_hrs', 'volunteer_coord_hrs', 'volunteer_nonpoc_hrs', 'volunteer_coord_nr', 'volunteer_nonpoc_nr'], need: ['date'] },
@@ -61,9 +68,10 @@ const FORMS = {
   mhpssUa: { id: 'c8h29f0mj2wtogs2', name: 'OP_UA MHPSS Survey', keep: ['_id', 'date', 'attendance_safe_num', 'attendance_connect_num', 'attendance_learn_num', 'attendance_relevance_num', 'attendance_impact_num'], need: ['date'] },
   mhpssCamp: { id: 'c5hldsbmnt54y8zvj', name: 'Camp Survey', keep: ['_id', 'date', 'attendance', 'attendance_safe_num', 'attendance_connect_num', 'attendance_learn_num', 'attendance_relevance_num', 'attendance_impact_num'], need: ['date'] },
   // The monitoring form's fields have no codes, so the API names them by label or by id.
-  monitoring: { id: 'civth8xmh26i4jo2', name: 'Monitoring - Project Visit', keep: ['date', 'status', 'project'], need: [],
-    // reduce each visit to three values straight away: its date, its status and the project it points to
-    transform: (r) => ({ date: r.Date ?? r.cqt1af4mh26iou84 ?? null, status: r.Status ?? r.cwzodltmh4irtaqk ?? null, project: Object.values(r).map(refId).find((v) => typeof v === 'string' && PROJECT_IDS.has(v)) || null }) },
+  monitoring: { id: 'civth8xmh26i4jo2', name: 'Monitoring - Project Visit', keep: ['date', 'start', 'status', 'project', 'summary'], need: [],
+    // reduce each visit straight away to its last day, first day, status, the project it points to and, only when
+    // switched on, its summary; the other notes of a visit (takeaways, next steps, team members) are never read
+    transform: (r) => ({ date: r['Last Day'] ?? r.Date ?? r.cqt1af4mh26iou84 ?? null, start: r['Start Day'] ?? r.cmohsvomx55ppwx4 ?? null, status: r.Status ?? r.cwzodltmh4irtaqk ?? null, project: Object.values(r).map(refId).find((v) => typeof v === 'string' && PROJECT_IDS.has(v)) || null, summary: INCLUDE_VISIT_SUMMARIES ? r.Summary ?? r.csnp301mx55se3s8 ?? null : null }) },
 };
 
 // ---- small helpers -------------------------------------------------------------------------
@@ -124,13 +132,17 @@ const D = {};
 D.orgs = F.org.map((o) => ({ _id: o._id, org_abbr: o.org_abbr, org_name: o.org_name || o.org_abbr }));
 D.locations = F.location.map((l) => { const g = l.location_gps; const lat = num(l['location_gps.latitude'] ?? (g && typeof g === 'object' ? g.latitude : null)); const lon = num(l['location_gps.longitude'] ?? (g && typeof g === 'object' ? g.longitude : null)); return { _id: l._id, location_name: l.location_name, location_gps: lat !== null && lon !== null ? `${round(lat, 3)}, ${round(lon, 3)}` : typeof g === 'string' ? g : '' }; });
 
+// LHI's own definitions of its sectors and project types
+D.sectors = F.sector.map((x) => ({ sector_name: x.sector_name, sector_definition: cleanText(x.sector_definition) })).filter((x) => x.sector_name);
+D.types = F.type.map((x) => ({ type_name: x.type_name, type_definition: cleanText(x.type_definition) })).filter((x) => x.type_name);
+
 // reports: submissions, monthly figures and (optionally) narratives
 const reports = F.report.map((r) => ({ ...r, month: month(r.date), submitted: day(r.report_date) })).filter((r) => r.month && r.project_code_calc);
 D.reports = groupBy(reports.filter((r) => r.submitted), (r) => [r.submitted, r.project_code_calc, r.report_type, r.month], (k) => ({ 'Submission Date': k[0], 'Project Code CALC': k[1], 'Report Type': k[2], 'Report Month': k[3], reports: 0 }), (o) => { o.reports += 1; });
 const RM = { mhpss_part_hrs: 'mhpss_total_part_hrs', mhpss_act_hrs: 'mhpss_total_act_hrs', pss_unique: 'pss_unq_part_month', mh_unique: 'mh_unq_part_month', med_treatments: 'med_total_treatments', med_severe: 'med_total_severe', med_children: 'med_uniq_minor', med_adults: 'med_uniq_adult', volunteer_hrs: 'volunteer_total_hrs', voc_training_hrs: 'ed_adult_activity_hrs' };
 D.report_measures = groupBy(reports, (r) => [r.month, r.project_code_calc], (k) => ({ month: k[0], code: k[1], ...Object.fromEntries(Object.keys(RM).map((m) => [m, 0])), voc_people_cum: 0, reports: 0 }), (o, r) => { for (const [m, f] of Object.entries(RM)) o[m] += n0(r[f]); o.voc_people_cum = Math.max(o.voc_people_cum, n0(r.ed_uniq_part_adult_total)); o.reports += 1; });
 const narrative = (f) => (INCLUDE_NARRATIVES ? reports.filter((r) => r[f]).map((r) => ({ month: r.month, code: r.project_code_calc, text: cleanText(r[f]), n: 1 })) : []);
-D.report_progress = narrative('progress'); D.report_impact = narrative('impact');
+D.report_progress = narrative('progress'); D.report_impact = narrative('impact'); D.report_challenges = narrative('challenges'); D.report_next = narrative('next_steps');
 const latestReport = new Map(); for (const r of reports) if (r.submitted && (!latestReport.has(r.project_code_calc) || latestReport.get(r.project_code_calc) < r.submitted)) latestReport.set(r.project_code_calc, r.submitted);
 
 // projects and grants
@@ -144,6 +156,10 @@ const publicCode = new Map(dist.map((d) => [d._id, caseLevel.has(d.project_code_
 D.distributions = dist.map((d) => ({ Date: d.date, 'Distribution Code': publicCode.get(d._id), 'Project Code CALC': d.project_code_calc, Country: d.dist_country || '', 'Item Label': d.dist_item_label || '', households: n0(d.dist_hh), people: n0(d.dist_indv), items: n0(d.dist_item_count), value_usd: round(n0(d.dist_fmv)) }));
 D.dist_loc = dist.map((d) => ({ dist_code: publicCode.get(d._id), location: locationById.get(refId(d.dist_location)) || '', weight_kg: round(n0(d.dist_weight_kg)), minors: n0(d.dist_indv_minor), adults: n0(d.dist_indv_adult) }));
 D.dist_resp = dist.map((d) => ({ dist_code: publicCode.get(d._id), response: responseById.get(refId(d.dist_response)) || '', n: 1 }));
+
+// livestock distributions: whether the animals went to primary or secondary (pass-on) recipients
+const RECIPIENT = { csc9qp1mn6b326l4: 'Primary', cepasoimn6b4q6j6: 'Secondary' };
+D.dist_recipient = dist.map((d) => { const v = refId(d.dist_revolve_group); const recipient = RECIPIENT[v] || (v === 'Primary' || v === 'Secondary' ? v : null); return recipient ? { dist_code: publicCode.get(d._id), recipient } : null; }).filter(Boolean);
 
 // item lines, summed by year, country, category, source, item and project
 const distById = new Map(dist.map((d) => [d._id, d]));
@@ -177,11 +193,13 @@ D.reg_origin = groupBy(reg.filter((r) => r.origin), (r) => [r.code, r.origin], (
 // household surveys: rows, with the household replaced by a pseudonym that changes every run
 D.survey = F.survey.filter((s) => s.hh_name && num(s.MONTHS_SINCE_DIST) !== null).map((s) => ({ hh_name: pseudonym('h', refId(s.hh_name)), project: refId(s.project), date: day(s.date), survey_type: s.survey_type || '', hh_livestock_type: s.hh_livestock_type || '', MONTHS_SINCE_DIST: num(s.MONTHS_SINCE_DIST), livestock_total: num(s.livestock_total), livestock_birth: num(s.livestock_birth), livestock_death: num(s.livestock_death), livestock_sell: num(s.livestock_sell), livestock_income: s.livestock_income === null || s.livestock_income === undefined || s.livestock_income === '' ? null : 1, INCOME_SCORE: num(s.INCOME_SCORE), RETENTION_RATE: round(num(s.RETENTION_RATE), 4), lesspref_7d: num(s.lesspref_7d), reduce_meals_7d: num(s.reduce_meals_7d), borrow_7d: num(s.borrow_7d), livestock_milk_day: num(s.livestock_milk_day) }));
 
-// monitoring visits: date, project, status
-D.mon_visits = F.monitoring.map((v) => { const date = day(v.date); const code = codeOfProject(v.project); return date && v.status && code ? { date, code, status: String(v.status), visits: 1 } : null; }).filter(Boolean);
+// monitoring visits: first and last day, project, status; the summary only when switched on
+const visits = F.monitoring.map((v) => { const date = day(v.date); const code = codeOfProject(v.project); return date && v.status && code ? { date, start: day(v.start) || date, code, status: String(v.status), summary: v.summary } : null; }).filter(Boolean);
+D.mon_visits = visits.map((v) => ({ date: v.date, start: v.start, code: v.code, status: v.status, visits: 1 }));
+D.mon_summary = visits.filter((v) => v.summary && String(v.summary).trim()).map((v) => ({ date: v.date, code: v.code, text: cleanText(v.summary) }));
 
 // ---- audit: stop if anything personal slipped through -----------------------------------------
-const ALLOWED_NAME_KEYS = new Set(['org_name', 'location_name', 'project_name', 'hh_name']); // hh_name holds the pseudonym
+const ALLOWED_NAME_KEYS = new Set(['org_name', 'location_name', 'project_name', 'sector_name', 'type_name', 'hh_name']); // hh_name holds the pseudonym
 const problems = [];
 for (const [id, rows] of Object.entries(D)) for (const r of rows) for (const [k, v] of Object.entries(r)) {
   if (/(^|_)(name|phone|tel|mobile|address|dob|birth(day|date)?|email|contact|signature|notes?)$/i.test(k) && !ALLOWED_NAME_KEYS.has(k) && k !== 'livestock_birth') problems.push(`${id}: field "${k}" is not allowed in the output`);
@@ -192,10 +210,10 @@ const survIds = new Set(F.survey.map((s) => String(refId(s.hh_name)))); if (D.su
 if (problems.length) fail('privacy audit found:\n  - ' + [...new Set(problems)].slice(0, 20).join('\n  - '));
 
 // ---- sanity: stop rather than publish an empty dashboard -----------------------------------------
-for (const id of ['projects', 'distributions', 'items', 'reports']) if (!D[id].length) fail(`dataset "${id}" came out empty; the page would be blank. Run with INSPECT=true to see the field names ActivityInfo returns.`);
+for (const id of ['projects', 'distributions', 'items', 'reports', 'sectors']) if (!D[id].length) fail(`dataset "${id}" came out empty; the page would be blank. Run with INSPECT=true to see the field names ActivityInfo returns.`);
 
-const out = { generated: new Date().toISOString(), source: 'ActivityInfo database LHI 1.0', narratives: INCLUDE_NARRATIVES, datasets: D };
+const out = { generated: new Date().toISOString(), source: 'ActivityInfo database LHI 1.0', narratives: INCLUDE_NARRATIVES, visit_summaries: INCLUDE_VISIT_SUMMARIES, datasets: D };
 await mkdir(dirname(OUT), { recursive: true });
 await writeFile(OUT, JSON.stringify(out));
-if (process.env.STATUS_OUT) { await mkdir(dirname(process.env.STATUS_OUT), { recursive: true }); await writeFile(process.env.STATUS_OUT, JSON.stringify({ generated: out.generated, narratives: INCLUDE_NARRATIVES, rows: Object.fromEntries(Object.entries(D).map(([k, v]) => [k, v.length])) }, null, 2) + '\n'); }
+if (process.env.STATUS_OUT) { await mkdir(dirname(process.env.STATUS_OUT), { recursive: true }); await writeFile(process.env.STATUS_OUT, JSON.stringify({ generated: out.generated, narratives: INCLUDE_NARRATIVES, visit_summaries: INCLUDE_VISIT_SUMMARIES, rows: Object.fromEntries(Object.entries(D).map(([k, v]) => [k, v.length])) }, null, 2) + '\n'); }
 log(`\nWrote ${OUT}: ` + Object.entries(D).map(([k, v]) => `${k} ${v.length}`).join(', '));
