@@ -14,16 +14,17 @@
 //      are replaced by a pseudonym.
 //   4. Free text that is kept (project and grant descriptions, LHI's sector and type definitions)
 //      has e-mail addresses and phone numbers removed. Text that staff and partners write about
-//      their work can name people, and a script cannot remove names reliably, so it is left out
-//      unless switched on: report narratives (INCLUDE_NARRATIVES=true) and the summaries of
-//      monitoring visits (INCLUDE_VISIT_SUMMARIES=true).
+//      their work can name people, and a script cannot remove names reliably. It is published only
+//      when switched on, with e-mail addresses and phone numbers removed: the written parts of
+//      reports (INCLUDE_NARRATIVES=true) and the summaries of monitoring visits, which follow the
+//      same switch unless INCLUDE_VISIT_SUMMARIES is set.
 //   5. Audit. Before writing, the output is scanned for forbidden field names, e-mail addresses
 //      and phone-like numbers. If anything is found the script stops and writes nothing.
 //
 // Usage:   ACTIVITYINFO_TOKEN=... node scripts/fetch-data.mjs
 // Options: INSPECT=true   only list each form's record count and field names (no values), write nothing
-//          INCLUDE_NARRATIVES=true        include the written parts of reports (may name people)
-//          INCLUDE_VISIT_SUMMARIES=true   include the summaries of monitoring visits (may name people)
+//          INCLUDE_NARRATIVES=true        include the written parts of reports and the visit summaries (they name people)
+//          INCLUDE_VISIT_SUMMARIES=true|false   set the visit summaries separately from the report texts
 //          AI_FIXTURES=dir   read <form key>.json from a folder instead of the network (tests)
 //          OUT=path          output file (default docs/data.json)
 
@@ -36,7 +37,8 @@ const BASE = (process.env.ACTIVITYINFO_URL || 'https://www.activityinfo.org').re
 const FIXTURES = process.env.AI_FIXTURES || '';
 const INSPECT = process.env.INSPECT === 'true';
 const INCLUDE_NARRATIVES = process.env.INCLUDE_NARRATIVES === 'true';
-const INCLUDE_VISIT_SUMMARIES = process.env.INCLUDE_VISIT_SUMMARIES === 'true';
+// visit summaries follow the report texts unless they have a setting of their own
+const INCLUDE_VISIT_SUMMARIES = process.env.INCLUDE_VISIT_SUMMARIES ? process.env.INCLUDE_VISIT_SUMMARIES === 'true' : INCLUDE_NARRATIVES;
 const OUT = process.env.OUT || 'docs/data.json';
 
 // Projects whose distributions are recorded per household (the code can be a case number).

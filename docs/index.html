@@ -814,6 +814,12 @@ fn: (mon_visits, projects) => { const country = Object.fromEntries(projects.map(
 });
 dash.loader('sectors', { description: 'ActivityInfo getRecords answer (JSON text) as one row per sector, with LHI\'s definition', fn: ({ answer }) => aiRows(answer) });
 dash.loader('types', { description: 'ActivityInfo getRecords answer (JSON text) as one row per project type, with LHI\'s definition', fn: ({ answer }) => aiRows(answer) });
+dash.calc('sector_list', { title: 'Sectors', description: 'LHI\'s sectors with their definitions, as listed in LHI 1.0.', inputs: ['sectors'], fn: (sectors) => sectors });
+dash.calc('type_list', { title: 'Project types', description: 'LHI\'s project types with their definitions, as listed in LHI 1.0.', inputs: ['types'], fn: (types) => types });
+dash.calc('recipient_types', { title: 'Recipient type per livestock distribution', description: 'Primary or Secondary for each distribution that has a Recipient Type.', inputs: ['dist_recipient'], fn: (dist_recipient) => dist_recipient });
+dash.calc('visit_summaries', { title: 'Monitoring visit summaries', description: 'The Summary of each monitoring visit that has one, by last day and project.', inputs: ['mon_summary'], fn: (mon_summary) => mon_summary });
+dash.calc('camp_months', { title: 'Serres camp by month', description: 'Camp population, all camps served and unique PSS participants per month.', inputs: ['camp'], fn: (camp) => camp });
+dash.calc('client_origins', { title: 'Client households by country of origin', description: 'Client households and their members per country of origin.', inputs: ['clients'], fn: (clients) => clients });
 dash.calc('portfolio_now', {
 title: 'The portfolio now', description: 'Counts over the active projects (marked Active and started): how many, in how many countries, with how many partners, their grant budget, and how many carry a flag.',
 inputs: ['active_projects'],
@@ -893,7 +899,9 @@ if (!rows.length) { const tr = document.createElement('tr'); const td = document
 };
 t.querySelectorAll('th').forEach((th) => th.addEventListener('click', () => { const f = th.dataset.field; if (st.sort === f) st.dir = st.dir === 'asc' ? 'desc' : 'asc'; else { st.sort = f; st.dir = cols.find((c) => c.field === f && c.num) ? 'desc' : 'asc'; } draw(); }));
 if (search) search.addEventListener('input', () => { st.q = search.value.trim(); draw(); });
-tables[id] = { set: (rows) => { st.rows = rows; draw(); } };
+const fold = t.closest('details');
+tables[id] = { set: (rows) => { st.rows = rows; if (fold && !fold.open) { st.late = true; if (tbody.childElementCount) tbody.replaceChildren(); return; } st.late = false; draw(); } };
+if (fold) fold.addEventListener('toggle', () => { if (fold.open && st.late) { st.late = false; draw(); } });
 }
 const flagEl = (s) => s.split(', ').filter(Boolean).map((f) => { const span = document.createElement('span'); span.className = 'flag ' + (f === 'past end date' ? 'bad' : f === 'ending soon' || f.startsWith('no report') ? 'warn' : ''); span.textContent = f; return span; });
 table('t-projects', [
@@ -925,8 +933,10 @@ const S = { page: 'overview', year: String(new Date().getUTCFullYear()), country
 function setCountry(c) { S.country = S.country === c ? '' : (c || ''); $('f-country').value = S.country; draw(); }
 function setYear(y) { S.year = S.year === String(y) ? '' : String(y); $('f-year').value = S.year; if ($('f-year').value !== S.year) S.year = $('f-year').value; draw(); }
 const todayIso = () => new Date().toISOString().slice(0, 10);
-const rowsOf = (id) => { const d = dash.data(id); return d.status === 'ok' && Array.isArray(d.data) ? d.data : null; };
-const errOf = (ids) => ids.some((id) => { const s = dash.data(id).status; return s === 'error' || s === 'connect' || s === 'declined' || s === 'missing'; });
+const PASS = { n: 0, seen: new Map() };
+const dataOf = (id) => { let m = PASS.seen.get(id); if (!m || m.n !== PASS.n) { m = { n: PASS.n, d: dash.data(id) }; PASS.seen.set(id, m); } return m.d; };
+const rowsOf = (id) => { const d = dataOf(id); return d.status === 'ok' && Array.isArray(d.data) ? d.data : null; };
+const errOf = (ids) => ids.some((id) => { const s = dataOf(id).status; return s === 'error' || s === 'connect' || s === 'declined' || s === 'missing'; });
 const sum = (rows, f) => rows.reduce((s, r) => s + (Number(r[f]) || 0), 0);
 const ORG = { byCode: new Map(), byAbbr: new Map() };
 const orgOf = (code) => ORG.byCode.get(code) || ORG.byAbbr.get(String(code || '').split('_')[0]) || String(code || '').split('_')[0];
@@ -1036,7 +1046,7 @@ d.innerHTML = '<span class="rl">' + (r.color ? '<i style="background:' + r.color
 if (!rows.length) el.replaceChildren(Object.assign(document.createElement('div'), { className: 'empty', textContent: 'Nothing in this selection' })); }
 const tabOfSector = (sector) => Object.keys(PAGE_SECTORS).find((k) => PAGE_SECTORS[k].includes(sector));
 function drawAll() {
-const D0 = rowsOf('dist'); const M0 = rowsOf('monthly'); const I0 = rowsOf('item_rows'); const SEC = rowsOf('sectors') || [];
+const D0 = rowsOf('dist'); const M0 = rowsOf('monthly'); const I0 = rowsOf('item_rows'); const SEC = rowsOf('sector_list') || [];
 if (D0 && M0) {
 const tm = todayIso().slice(0, 7); const D = D0.filter((r) => !r.planned && inCountry(r)); const Dy = D.filter(inYear); const M = M0.filter((r) => inCountry(r) && r.month <= tm); const My = M.filter(inYear);
 const P = periods(); const vs = vsText(P); const Dp = P ? D.filter((r) => r.date >= P.ps && r.date <= P.pe) : null; const Dc = P ? Dy.filter((r) => r.date <= P.ce) : Dy; const Mp = P ? M.filter((r) => r.month >= P.ps.slice(0, 7) && r.month <= P.pe.slice(0, 7)) : null;
@@ -1167,10 +1177,10 @@ if (D0 && I0 && M0) {
 const tm = todayIso().slice(0, 7); const M = M0.filter((r) => inCountry(r) && r.month <= tm); const My = M.filter(inYear); const trained = (rows) => { const v = new Map(); rows.forEach((r) => { if (r.voc_people_cum > 0) v.set(r.code, Math.max(v.get(r.code) || 0, r.voc_people_cum)); }); return [...v.values()].reduce((a, b) => a + b, 0); };
 const D = D0.filter((r) => !r.planned && r.kind === 'livestock' && inCountry(r)); const Dy = D.filter(inYear); const I = I0.filter((r) => r.species && inCountry(r)); const Iy = I.filter(inYear);
 const P = periods(); const vs = vsText(P); const Dp = P ? D.filter((r) => r.date >= P.ps && r.date <= P.pe) : null; const Dc = P ? Dy.filter((r) => r.date <= P.ce) : Dy; const Mp = P ? M.filter((r) => r.month >= P.ps.slice(0, 7) && r.month <= P.pe.slice(0, 7)) : null; const hh = sum(Dy, 'households'); const animals = sum(Iy, 'items');
-ready(ids);
-tiles('lv-tiles', [{ label: 'Animals distributed', value: big(animals), note: SPECIES.map((sp) => [sp, sum(Iy.filter((r) => r.species === sp), 'items')]).filter((x) => x[1] > 0).map((x) => fmtInt(x[1]) + ' ' + x[0].toLowerCase()).join(', ') || 'none in this selection' }, { label: 'Households receiving animals', value: big(hh), ...(P ? { cur: sum(Dc, 'households'), prev: sum(Dp, 'households'), vs } : {}), note: fmtInt(sum(Dy, 'people')) + ' people in those households' },
+ready(ids); const RT = rowsOf('recipient_types'); const rt = new Map((RT || []).map((r) => [r.dist_code, r.recipient])); const sec = Dy.filter((r) => rt.get(r.dist_code) === 'Secondary'); const secHH = sum(sec, 'households');
+tiles('lv-tiles', [{ label: 'Animals distributed', value: big(animals), note: SPECIES.map((sp) => [sp, sum(Iy.filter((r) => r.species === sp), 'items')]).filter((x) => x[1] > 0).map((x) => fmtInt(x[1]) + ' ' + x[0].toLowerCase()).join(', ') || 'none in this selection' }, { label: 'Households receiving animals', value: big(hh), ...(P ? { cur: sum(Dc, 'households'), prev: sum(Dp, 'households'), vs } : {}), note: fmtInt(sum(Dy, 'people')) + ' people' + (secHH ? ', including ' + fmtInt(secHH) + ' secondary recipient households' : ' in those households') },
 { label: 'Hours of training', value: big(sum(My, 'voc_training_hrs')), ...(P ? { cur: sum(My, 'voc_training_hrs'), prev: sum(Mp, 'voc_training_hrs'), vs } : {}), note: 'vocational training for adults' }, { label: 'People trained', value: big(trained(My)), note: ((a, b) => 'reported by ' + a + ' of ' + b + ' training projects')(new Set(My.filter((r) => r.voc_people_cum > 0).map((r) => r.code)).size, new Set(My.filter((r) => r.voc_people_cum > 0 || r.voc_training_hrs > 0).map((r) => r.code)).size) }]);
-$('lv-facts').textContent = [fmtInt(Dy.length) + ' livestock distributions', ((n) => n + (n === 1 ? ' country' : ' countries'))(new Set(Dy.map((r) => r.country)).size), hh ? d3.format('.1f')(animals / hh) + ' animals per household' : '', usd(sum(Iy, 'value_usd')) + ' fair market value of the animals'].filter(Boolean).join(' · ');
+$('lv-facts').textContent = [fmtInt(Dy.length) + ' livestock distributions' + (sec.length ? ', ' + sec.length + ' of them to secondary recipients' : ''), ((n) => n + (n === 1 ? ' country' : ' countries'))(new Set(Dy.map((r) => r.country)).size), hh ? d3.format('.1f')(animals / hh) + ' animals per household' : '', usd(sum(Iy, 'value_usd')) + ' fair market value of the animals'].filter(Boolean).join(' · ');
 worldMap($('map-livestock'), byPlace(Dy, 'households', 'species'), { fmt: (v) => fmtInt(v) + ' households', legend: 'lg-map-livestock', groups: SPECIES, fit: true, size: [4, 22] });
 const byC = groupSum(Dy, 'country', ['households']).filter((r) => r.country && r.households > 0).sort((a, b) => b.households - a.households);
 rankList('rank-lv-countries', byC.slice(0, 8).map((r) => ({ label: r.country, value: r.households, on: S.country === r.country, go: () => setCountry(r.country) })), big, byC.length > 8 ? '+ ' + (byC.length - 8) + ' more countries' : '', sum(byC, 'households'));
@@ -1180,7 +1190,7 @@ if (TV.length) stacked($('chart-voc'), TV, { x: 'b', series: 'proj', value: 'voc
 const lvItems = new Map(); const bump = (code, f, v) => { if (!lvItems.has(code)) lvItems.set(code, { code, animals: 0, households: 0, hours: 0 }); lvItems.get(code)[f] += Number(v) || 0; };
 Iy.forEach((r) => bump(r.code, 'animals', r.items)); Dy.forEach((r) => bump(r.code, 'households', r.households)); My.forEach((r) => { if (r.voc_training_hrs > 0) bump(r.code, 'hours', r.voc_training_hrs); });
 pageCards('lv-cards', [...lvItems.values()].map((r) => ({ code: r.code, sort: r.animals * 1000 + r.hours, facts: [{ value: r.animals, label: 'animals distributed' }, { value: r.households, label: 'households receiving animals' }, { value: Math.round(r.hours), label: 'hours of training' }] })));
-const RT = rowsOf('dist_recipient'); const rt = new Map((RT || []).map((r) => [r.dist_code, r.recipient])); const soonD = D0.filter((r) => r.planned && r.kind === 'livestock' && inCountry(r)).sort((a, b) => a.date.localeCompare(b.date)); const LD = [...soonD, ...Dy.slice().sort((a, b) => b.date.localeCompare(a.date))].map((r) => ({ ...r, recipient: rt.get(r.dist_code) || '' }));
+const soonD = D0.filter((r) => r.planned && r.kind === 'livestock' && inCountry(r)).sort((a, b) => a.date.localeCompare(b.date)); const LD = [...soonD, ...Dy.slice().sort((a, b) => b.date.localeCompare(a.date))].map((r) => ({ ...r, recipient: rt.get(r.dist_code) || '' }));
 tables['t-lv-dists'].set(LD); $('n-lv-dists').textContent = (soonD.length ? soonD.length + ' planned, ' : '') + fmtInt(Dy.length) + ' completed' + (S.year ? ' in ' + S.year : '') + ', newest first' + (RT ? ' · ' + LD.filter((r) => r.recipient === 'Secondary').length + ' to secondary recipients' : '');
 } else skeleton([...ids, 'lv-cards'], errOf(['dist', 'item_rows', 'monthly']));
 const RG = rowsOf('registry_rows'); const regIds = ['rank-reg-gender', 'rank-reg-status', 'rank-reg-origin'];
@@ -1225,12 +1235,12 @@ tables['t-h-projects'].set(groupSum(My, 'code', fields).map((r) => ({ ...r, coun
 }
 const QUESTIONS = [['safe', 'Felt safe at the activities'], ['connect', 'Felt connected to others'], ['learn', 'Learned something useful'], ['relevance', 'Activities were relevant to them'], ['impact', 'Felt better after the activity']];
 function drawHealthExtras(dom) {
-const C = rowsOf('camp');
+const C = rowsOf('camp_months');
 if (C) { ready(['chart-camp']); const show = (!S.country || S.country === 'Greece') && (!S.org || S.org === orgOf('LHI_GR_Serres_MHPSS')) && (!S.type || S.type === 'MHPSS'); const t = todayIso().slice(0, 7); const rows = C.filter((r) => r.month && r.month <= t).map((r) => ({ ...r, year: String(r.month).slice(0, 4), b: S.year ? r.month : String(r.month).slice(0, 4) })).filter(inYear);
 const mean = (f) => dom.map((b) => { const v = rows.filter((r) => r.b === b && r[f] > 0); return v.length ? { x: b, y: d3.mean(v, (r) => r[f]) } : null; }).filter(Boolean);
 const ser = [{ name: 'Serres camp population', color: dash.colors[0], points: mean('camp_population') }, { name: 'All camps served', color: 'var(--cds-chart-muted)', points: mean('all_camps_population') }, { name: 'Unique PSS participants', color: dash.colors[1], points: mean('pss_unique') }].filter((s) => s.points.length);
 if (show && ser.length) lines($('chart-camp'), ser, { domain: dom, xFmt: bucketFmt, tipX: bucketLong, yFmt: (v) => fmtInt(Math.round(v)), legend: 'lg-camp' }); else { $('chart-camp').replaceChildren(Object.assign(document.createElement('div'), { className: 'empty', textContent: 'No camp figures in this selection' })); $('lg-camp').replaceChildren(); }
-} else skeleton(['chart-camp'], errOf(['camp']));
+} else skeleton(['chart-camp'], errOf(['camp_months']));
 const Q = rowsOf('mhpss_scores');
 if (Q) { const rows = Q.filter(inYear); const agg = (c) => { const v = rows.filter((r) => r.country === c); const n = d3.sum(v, (r) => r.n); return { n, share: (k) => (n ? d3.sum(v, (r) => r[k]) / n : null) }; }; const ua = agg('Ukraine'); const camp = agg('Greece');
 const ca = dash.colors[0]; const cb = dash.colors[1]; const dotv = (v, c) => (v === null ? '' : '<i style="left:' + (100 * v).toFixed(1) + '%;background:' + c + '"></i>'); const num = (v, c) => '<b style="color:' + c + '">' + (v === null ? '–' : d3.format('.0%')(v)) + '</b>';
@@ -1280,7 +1290,7 @@ el.replaceChildren(...(list.length ? [Object.assign(document.createElement('span
 }
 const fmtSpan = (a, b) => { if (!a || a === b) return fmtDate(b); const f = (s) => d3.utcFormat(s)(new Date(a + 'T00:00:00Z')); return a.slice(0, 4) !== b.slice(0, 4) ? fmtDate(a) + ' – ' + fmtDate(b) : a.slice(0, 7) === b.slice(0, 7) ? f('%b %-d') + '–' + d3.utcFormat('%-d, %Y')(new Date(b + 'T00:00:00Z')) : f('%b %-d') + ' – ' + fmtDate(b); };
 const MVS = { src: null, map: new Map(), status: '', n: 8 };
-const visitNote = (r) => { const M = rowsOf('mon_summary'); if (!M) return ''; if (MVS.src !== M) { MVS.src = M; MVS.map = new Map(M.map((x) => [x.date + '|' + x.code, String(x.text || '').trim().replace(/\n{3,}/g, '\n\n')])); } return MVS.map.get(r.key) || ''; };
+const visitNote = (r) => { const M = rowsOf('visit_summaries'); if (!M) return ''; if (MVS.src !== M) { MVS.src = M; MVS.map = new Map(M.map((x) => [x.date + '|' + x.code, String(x.text || '').trim().replace(/\n{3,}/g, '\n\n')])); } return MVS.map.get(r.key) || ''; };
 function visitEl(r, withProject) {
 const text = visitNote(r); const d = document.createElement(text ? 'details' : 'div'); d.className = 'rep'; d.dataset.key = r.key;
 const head = '<b>' + esc(fmtSpan(r.start, r.date)) + '</b>' + (withProject ? ' <span>' + esc(PL(r.code)) + '</span>' : '') + ' <span class="flag ' + (/on track/i.test(r.status) ? 'ok' : /off track/i.test(r.status) ? 'bad' : 'warn') + '">' + esc(r.status) + '</span>' + (text ? ' <span class="muted">Read the summary</span>' : '');
@@ -1297,7 +1307,7 @@ el.replaceChildren(...out);
 }
 function fillDialogVisits() {
 const box = $('ov-dialog').querySelector('.dlg-visits'); const p = OPEN.p; const V = rowsOf('monitoring'); if (!box || !p || !V) return;
-const sig = p.code + '|' + (rowsOf('mon_summary') ? 1 : 0); if (box.dataset.done === sig) return; box.dataset.done = sig; const vs = V.filter((r) => r.code === p.code); box.replaceChildren(); if (!vs.length) return;
+const sig = p.code + '|' + (rowsOf('visit_summaries') ? 1 : 0); if (box.dataset.done === sig) return; box.dataset.done = sig; const vs = V.filter((r) => r.code === p.code); box.replaceChildren(); if (!vs.length) return;
 const h = document.createElement('p'); h.className = 'muted'; h.innerHTML = '<b>Monitoring visits</b> · ' + vs.length + (vs.length > 1 ? ', newest first' : ''); box.append(h, ...vs.map((r) => visitEl(r, false)));
 }
 const REPORT_PARTS = [['progress', 'Progress'], ['impact', 'Impact'], ['challenges', 'Challenges'], ['next_steps', 'Next steps']];
@@ -1308,7 +1318,8 @@ d.innerHTML = '<summary><b>' + esc(fmtMonth(r.month)) + '</b>' + (withProject ? 
 return d;
 }
 function drawReports() {
-const N = rowsOf('narratives'); const el = $('narr-list'); if (!N) { if (errOf(['narratives'])) failed(el); return; }
+const el = $('narr-list'); const fold = el.closest('details'); if (fold && !fold.open) { if (!REP.wired) { REP.wired = true; fold.addEventListener('toggle', () => { if (fold.open) drawReports(); }); } if (el.childElementCount) el.replaceChildren(); return; }
+const N = rowsOf('narratives'); if (!N) { if (errOf(['narratives'])) failed(el); return; }
 el.classList.remove('dash-skeleton'); const q = REP.q.toLowerCase(); const rows = q ? N.filter((r) => (PL(r.code) + ' ' + r.code + ' ' + r.month + ' ' + REPORT_PARTS.map(([f]) => r[f]).join(' ')).toLowerCase().includes(q)) : N;
 const out = rows.slice(0, REP.n).map((r) => reportEl(r, false, true));
 if (rows.length > REP.n) { const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Show 15 more'; b.addEventListener('click', () => { REP.n += 15; drawReports(); }); out.push(b); }
@@ -1317,7 +1328,7 @@ el.replaceChildren(...out); $('c-narr').textContent = Math.min(REP.n, rows.lengt
 }
 $('q-narr').addEventListener('input', (e) => { REP.q = e.target.value.trim(); REP.n = 15; drawReports(); });
 function drawIntegration() {
-const D0 = rowsOf('dist'); const M0 = rowsOf('monthly'); const I0 = rowsOf('item_rows'); const K = rowsOf('clients'); const ids = ['in-tiles', 'chart-in-hh', 'chart-in-visits', 'rank-in-proj', 'rank-in-places']; const none = (id, text) => $(id).replaceChildren(Object.assign(document.createElement('div'), { className: 'empty', textContent: text }));
+const D0 = rowsOf('dist'); const M0 = rowsOf('monthly'); const I0 = rowsOf('item_rows'); const K = rowsOf('client_origins'); const ids = ['in-tiles', 'chart-in-hh', 'chart-in-visits', 'rank-in-proj', 'rank-in-places']; const none = (id, text) => $(id).replaceChildren(Object.assign(document.createElement('div'), { className: 'empty', textContent: text }));
 if (!D0 || !M0) { skeleton([...ids, 'in-cards'], errOf(['dist', 'monthly'])); } else {
 const tm = todayIso().slice(0, 7); const D = D0.filter((r) => !r.planned && inCountry(r)); const Dy = D.filter(inYear); const M = M0.filter((r) => inCountry(r) && r.month <= tm); const My = M.filter(inYear);
 const P = periods(); const vs = vsText(P); const Dp = P ? D.filter((r) => r.date >= P.ps && r.date <= P.pe) : []; const Dc = P ? Dy.filter((r) => r.date <= P.ce) : Dy; const Mp = P ? M.filter((r) => r.month >= P.ps.slice(0, 7) && r.month <= P.pe.slice(0, 7)) : [];
@@ -1341,7 +1352,7 @@ if (I0) { const I = I0.filter((r) => inCountry(r) && inYear(r)); const g = group
 if (K) { ready(['rank-clients']); const show = !S.country || S.country === 'United States'; const grouped = (r) => r.clients < 5 || /^Other countries/.test(r.country); const big5 = K.filter((r) => !grouped(r)).sort((a, b) => b.clients - a.clients); const rest = K.filter(grouped); const rows = big5.slice(0, 10).map((r) => ({ label: r.country, value: r.clients })); const more = d3.sum(big5.slice(10), (r) => r.clients) + d3.sum(rest, (r) => r.clients); if (more) rows.push({ label: 'Other countries (' + (big5.slice(10).length + rest.length) + ')', value: more });
 $('n-clients').textContent = fmtInt(d3.sum(K, (r) => r.clients)) + ' client households with ' + fmtInt(d3.sum(K, (r) => r.members)) + ' members (' + fmtInt(d3.sum(K, (r) => r.minors)) + ' children); all years';
 if (show && rows.length) rankList('rank-clients', rows, fmtInt, '', d3.sum(K, (r) => r.clients)); else none('rank-clients', 'Client records belong to the LHI programs in the United States');
-} else skeleton(['rank-clients'], errOf(['clients']));
+} else skeleton(['rank-clients'], errOf(['client_origins']));
 }
 function drawPortfolio() {
 const G = rowsOf('grant_rows');
@@ -1353,7 +1364,7 @@ drawMatrix();
 const inSec = inGrants;
 tables['t-ending'].set((rowsOf('project_timeline') || []).filter(inSec));
 const MV0 = rowsOf('monitoring'); const MV = MV0 ? MV0.filter(inSec) : null; drawVisits(MV);
-if (MV) { const latest = new Map(); MV.forEach((r) => { if (!latest.has(r.code)) latest.set(r.code, r.status); }); const cnt = (re) => [...latest.values()].filter((v) => re.test(v)).length; $('n-monitoring').textContent = fmtInt(MV.length) + ' visits to ' + fmtInt(latest.size) + (latest.size === 1 ? ' project' : ' projects') + ' · at the latest visit: ' + cnt(/on track/i) + ' on track, ' + cnt(/minor/i) + ' with minor issues, ' + cnt(/off track/i) + ' off track' + (rowsOf('mon_summary') ? ' · ' + MV.filter((r) => visitNote(r)).length + ' with a written summary' : ''); }
+if (MV) { const latest = new Map(); MV.forEach((r) => { if (!latest.has(r.code)) latest.set(r.code, r.status); }); const cnt = (re) => [...latest.values()].filter((v) => re.test(v)).length; $('n-monitoring').textContent = fmtInt(MV.length) + ' visits to ' + fmtInt(latest.size) + (latest.size === 1 ? ' project' : ' projects') + ' · at the latest visit: ' + cnt(/on track/i) + ' on track, ' + cnt(/minor/i) + ' with minor issues, ' + cnt(/off track/i) + ' off track' + (rowsOf('visit_summaries') ? ' · ' + MV.filter((r) => visitNote(r)).length + ' with a written summary' : ''); }
 tables['t-projects'].set(rowsOf('active_projects') || []); tables['t-grants'].set(G || []); drawReports();
 tables['t-reports'].set(rowsOf('recent_reports') || []);
 }
@@ -1410,7 +1421,8 @@ const last = rows.filter((r) => r.cells[lastM] && r.cells[lastM] !== 'not expect
 }
 const OV = { sector: '', kind: '', place: '', country: '', q: '' };
 const placeOf = (p) => p.place + ', ' + p.country;
-const sectorColor = (sector) => { const all = rowsOf('sectors'); const names = all ? all.map((s) => s.sector_name).sort() : []; const i = names.indexOf(sector); return i < 0 ? 'var(--cds-chart-muted)' : dash.colors[i % dash.colors.length]; };
+const SCOL = { src: null, names: [] };
+const sectorColor = (sector) => { const all = rowsOf('sector_list'); if (SCOL.src !== all) { SCOL.src = all; SCOL.names = all ? all.map((s) => s.sector_name).sort() : []; } const i = SCOL.names.indexOf(sector); return i < 0 ? 'var(--cds-chart-muted)' : dash.colors[i % dash.colors.length]; };
 const factHtml = (f, short) => '<div><b>' + esc(f.money ? usd(f.value) : big(f.value)) + '</b><span>' + esc(short === true ? f.label.replace(', counted per distribution', '') : f.label) + '</span></div>';
 function sparkSvg(values, color) { const w = 120; const h = 26; const max = Math.max(...values, 1); const bw = w / values.length; return '<svg class="spark" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true">' + values.map((v, i) => '<rect x="' + (i * bw + 1).toFixed(1) + '" width="' + (bw - 2).toFixed(1) + '" y="' + (h - Math.max(v > 0 ? 2 : 0.5, (v / max) * (h - 2))).toFixed(1) + '" height="' + Math.max(v > 0 ? 2 : 0.5, (v / max) * (h - 2)).toFixed(1) + '" rx="1" fill="' + (v > 0 ? color : 'var(--color-border-line)') + '"></rect>').join('') + '</svg>'; }
 const grantNote = (p) => { if (!p.grant_start) return ''; const a = fmtMonth(p.grant_start.slice(0, 7)); const b = p.grant_end ? fmtMonth(p.grant_end.slice(0, 7)) : 'open'; const money = p.grant_budget ? ' · ' + fmtMoney(p.grant_budget) : '';
@@ -1425,7 +1437,7 @@ if (box.dataset.done === p.code) return; box.dataset.done = p.code; const reps =
 if (reps.length) { const h = document.createElement('p'); h.className = 'muted'; h.innerHTML = '<b>Reports</b> · ' + reps.length + ', newest first'; box.append(h, ...reps.slice(0, 6).map((r, i) => reportEl(r, i === 0, false))); if (reps.length > 6) box.append(Object.assign(document.createElement('p'), { className: 'muted', textContent: 'Older reports: Grants → Show the records.' })); }
 }
 function openProject(p) {
-const dlg = $('ov-dialog'); const c = sectorColor(p.sector); const types = rowsOf('types') || []; const ty = types.find((t) => t.type_name === p.kind) || types.find((t) => p.type.startsWith(t.type_name)) || {}; const def = ty.type_definition; const grants = (rowsOf('grant_rows') || []).filter((g) => g.code === p.code);
+const dlg = $('ov-dialog'); const c = sectorColor(p.sector); const types = rowsOf('type_list') || []; const ty = types.find((t) => t.type_name === p.kind) || types.find((t) => p.type.startsWith(t.type_name)) || {}; const def = ty.type_definition; const grants = (rowsOf('grant_rows') || []).filter((g) => g.code === p.code);
 const fx = FX(p.code); const tab = Object.keys(PAGE_SECTORS).find((k) => PAGE_SECTORS[k].includes(p.sector)) || 'inkind';
 dlg.innerHTML = '<div class="inner" style="--c:' + c + '"><button class="x" type="button" data-act="close" aria-label="Close" title="Close">×</button><div class="ptop"><span class="kind">' + esc(p.type) + ' · ' + esc(p.sector) + '</span><span>' + (p.active ? 'active' : 'not active') + '</span></div><h3>' + esc(p.place) + ', ' + esc(p.country) + '</h3><p class="muted">Run by ' + esc(p.partner) + '</p>'
 + (p.description ? '<p>' + esc(p.description) + '</p>' : '<p class="muted">No description recorded for this project.</p>') + (def ? '<p class="muted"><b>' + esc(ty.type_name) + '</b> at LHI means: ' + esc(def) + '</p>' : '')
@@ -1436,14 +1448,15 @@ dlg.innerHTML = '<div class="inner" style="--c:' + c + '"><button class="x" type
 dlg.querySelectorAll('[data-act="close"]').forEach((b) => b.addEventListener('click', () => dlg.close()));
 dlg.querySelector('[data-act="results"]').addEventListener('click', () => { dlg.close(); S.year = ''; S.country = p.country; S.org = p.partner; S.type = p.kind; $('f-year').value = ''; show(tab); });
 dlg.querySelector('[data-act="manage"]').addEventListener('click', () => { dlg.close(); show('portfolio'); const q = $('q-projects'); q.value = PL(p.code); q.dispatchEvent(new Event('input')); const g = $('q-grants'); g.value = PL(p.code); g.dispatchEvent(new Event('input')); const rec = document.querySelector('#portfolio details.more'); if (rec) rec.open = true; toTop(); });
-OPEN.p = p; fillDialogVisits(); fillDialogReports();
+if (dlg.open) dlg.close();
+OPEN.p = p; OPEN.at = Date.now(); fillDialogVisits(); fillDialogReports(); SEEN.dlg = dlgSig();
 if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
 }
 function drawOverview() {
-const k = dash.data('portfolio_now');
+const k = dataOf('portfolio_now');
 if (k.status === 'ok' && k.data) { ready(['ov-tiles']); tiles('ov-tiles', [{ label: 'Active projects', value: fmtInt(k.data.active), note: 'marked active and started' }, { label: 'Countries', value: fmtInt(k.data.countries), note: 'with an active project' }, { label: 'Partner organizations', value: fmtInt(k.data.partners), note: 'carrying out the work' }, ((R) => (R.length ? { label: 'Running grants', value: usd(sum(R, 'grant_budget')), note: fmtInt(R.reduce((s, p) => s + Math.max(1, p.grants_running), 0)) + ' grants · ' + usd(k.data.budget) + ' granted to these projects to date' } : { label: 'Grant budget', value: usd(k.data.budget), note: 'all grants of the active projects' }))((rowsOf('overview') || []).filter((p) => p.active && p.grant_state === 'running'))]); } else skeleton(['ov-tiles'], errOf(['portfolio_now']));
-const P0 = rowsOf('overview'); const P = P0 ? P0.filter((p) => p.active) : null; const SEC = rowsOf('sectors'); const TYP = rowsOf('types') || [];
-if (!P || !SEC) { skeleton(['map-ov', 'ov-sectors', 'ov-cards'], errOf(['overview', 'sectors'])); return; }
+const P0 = rowsOf('overview'); const P = P0 ? P0.filter((p) => p.active) : null; const SEC = rowsOf('sector_list'); const TYP = rowsOf('type_list') || [];
+if (!P || !SEC) { skeleton(['map-ov', 'ov-sectors', 'ov-cards'], errOf(['overview', 'sector_list'])); return; }
 ready(['map-ov', 'ov-sectors', 'ov-cards']);
 const shown = P.filter(ovMatches); const filtered = !!(OV.sector || OV.kind || OV.place || OV.country || OV.q); const live = new Set(shown.map((p) => p.code));
 const m = new Map(); P.forEach((p) => { if (p.lat == null) return; const key = p.lat + '|' + p.lon + '|' + p.sector; if (!m.has(key)) m.set(key, { lat: p.lat, lon: p.lon, group: p.sector, value: 0, names: [], place: placeOf(p), hit: false }); const o = m.get(key); o.value += 1; o.names.push(p.type); if (live.has(p.code)) o.hit = true; });
@@ -1469,8 +1482,7 @@ if (!shown.length) frag.push(Object.assign(document.createElement('div'), { clas
 $('ov-cards').replaceChildren(...frag);
 }
 $('q-ov').addEventListener('input', (e) => { OV.q = e.target.value.trim(); drawOverview(); });
-$('ov-dialog').addEventListener('click', (e) => { if (e.target === $('ov-dialog')) $('ov-dialog').close(); });
-$('ov-dialog').addEventListener('close', () => { OPEN.p = null; });
+$('ov-dialog').addEventListener('click', (e) => { if (e.target === $('ov-dialog') && Date.now() - (OPEN.at || 0) > 450) $('ov-dialog').close(); });
 function setOptions(id, values, allLabel, current) { const sel = $(id); const sig = values.join('|'); if (sel.dataset.sig !== sig) { sel.dataset.sig = sig; sel.replaceChildren(new Option(allLabel, ''), ...values.map((v) => new Option(v, v))); } sel.value = current; if (sel.value !== current) sel.value = ''; }
 function fillSelect(id, values, allLabel, current) { const sel = $(id); if (sel.options.length === values.length + 1) return; sel.replaceChildren(new Option(allLabel, ''), ...values.map((v) => new Option(v || '(none)', v))); sel.value = current; if (sel.value !== current) sel.value = ''; }
 const PAGES = { overview: drawOverview, all: drawAll, inkind: drawInkind, livestock: drawLivestock, health: drawHealth, integration: drawIntegration, portfolio: drawPortfolio };
@@ -1478,7 +1490,7 @@ const RESULTS = ['all', 'inkind', 'livestock', 'health', 'integration'];
 const WARM = { step: 0 };
 function warm() {
 if (WARM.step === 0 && rowsOf('overview')) { WARM.step = 1; rowsOf('overview_facts'); }
-if (WARM.step === 1 && rowsOf('overview_facts')) { WARM.step = 2; setTimeout(() => { ['dist', 'item_rows'].forEach(rowsOf); }, 1200); setTimeout(() => { ['reporting_matrix', 'recent_reports', 'project_timeline', 'registry_rows', 'mhpss_scores', 'camp', 'clients'].forEach((id) => dash.data(id)); }, 5000); setTimeout(() => { ['survey_rows', 'narratives', 'mon_summary'].forEach(rowsOf); }, 9000); }
+if (WARM.step === 1 && rowsOf('overview_facts')) { WARM.step = 2; setTimeout(() => { ['dist', 'item_rows'].forEach(rowsOf); }, 1200); setTimeout(() => { ['reporting_matrix', 'recent_reports', 'project_timeline', 'registry_rows', 'mhpss_scores', 'camp_months', 'client_origins'].forEach((id) => dataOf(id)); }, 5000); setTimeout(() => { ['survey_rows', 'narratives', 'visit_summaries'].forEach(rowsOf); }, 9000); }
 }
 function drawFilters() {
 const PP = rowsOf('project_points') || []; if (PP.length && !ORG.byCode.size) PP.forEach((p) => { ORG.byCode.set(p.code, p.partner_name || p.partner); if (p.partner && !ORG.byAbbr.has(p.partner)) ORG.byAbbr.set(p.partner, p.partner_name || p.partner); });
@@ -1491,18 +1503,20 @@ setOptions('f-org', [...new Set(codes.filter((c) => !S.type || typeOf(c) === S.t
 setOptions('f-type', [...new Set(codes.filter((c) => !S.org || orgOf(c) === S.org).map(typeOf))].sort(), 'All project types', S.type); S.type = $('f-type').value;
 }
 function draw() {
+PASS.n++;
 const F = WARM.step >= 1 ? rowsOf('overview_facts') : null; if (F && FACTS.rows !== F) { FACTS.rows = F; FACTS.map = new Map(F.map((r) => [r.code, r])); }
 if (S.page === 'portfolio') drawGrantFilters();
-if (RESULTS.includes(S.page)) { drawFilters(); const SEC = rowsOf('sectors'); const el = $('def-' + S.page); if (SEC && el && PAGE_SECTORS[S.page]) el.textContent = PAGE_SECTORS[S.page].map((n) => n + ': ' + ((SEC.find((x) => x.sector_name === n) || {}).sector_definition || '')).join(' · '); }
+if (RESULTS.includes(S.page)) { drawFilters(); const SEC = rowsOf('sector_list'); const el = $('def-' + S.page); if (SEC && el && PAGE_SECTORS[S.page]) el.textContent = PAGE_SECTORS[S.page].map((n) => n + ': ' + ((SEC.find((x) => x.sector_name === n) || {}).sector_definition || '')).join(' · '); }
 drawChips(); drawNav();
 PAGES[S.page]();
 if (OPEN.p) { fillDialogVisits(); fillDialogReports(); }
+SEEN.page = pageSig(); SEEN.dlg = dlgSig();
 warm();
 }
 function show(page, link) { if (page === 'reporting') page = 'portfolio'; if (page === 'impact') page = S.lastImpact || 'all'; if (!PAGES[page]) return; S.page = page; if (RESULTS.includes(page)) S.lastImpact = page; $('subnav').hidden = !RESULTS.includes(page); document.querySelectorAll('#' + page + ' [data-lazy-source]').forEach((el) => { el.setAttribute('data-source', el.getAttribute('data-lazy-source')); el.removeAttribute('data-lazy-source'); }); document.querySelectorAll('.lhi .page').forEach((p) => { p.hidden = p.id !== page; }); document.querySelectorAll('.lhi .bar button[data-go]').forEach((b) => { const on = b.dataset.go === page || (b.dataset.go === 'impact' && RESULTS.includes(page)); b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; }); $('fctl').style.display = page === 'overview' ? 'none' : ''; $('f-year').style.display = page === 'portfolio' ? 'none' : ''; $('f-sector-wrap').style.display = page === 'portfolio' ? '' : 'none'; toggleFilters(false); if (link !== false) dash.setLink(page); draw(); if (link !== false) toTop(); }
 document.querySelectorAll('.lhi .bar button[data-go]').forEach((b) => b.addEventListener('click', () => { show(b.dataset.go); }));
 document.querySelector('.lhi .bar').addEventListener('keydown', (e) => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; const row = e.target.closest('.nav, .subnav'); if (!row || !e.target.dataset.go) return; const tabs = [...row.querySelectorAll('button[data-go]')]; const i = tabs.indexOf(e.target); const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; e.preventDefault(); show(next.dataset.go); (document.querySelector('.lhi .bar button.on[data-go="' + next.dataset.go + '"]') || next).focus(); });
-function drawNav() { const P = rowsOf('overview'); const SEC = rowsOf('sectors'); if (!P || !SEC || drawNav.done) return; drawNav.done = true; const act = P.filter((p) => p.active);
+function drawNav() { const P = rowsOf('overview'); const SEC = rowsOf('sector_list'); if (!P || !SEC || drawNav.done) return; drawNav.done = true; const act = P.filter((p) => p.active);
 document.querySelectorAll('.lhi .bar button[data-go]').forEach((b) => { const set = PAGE_SECTORS[b.dataset.go]; if (!set) return; const n = act.filter((p) => set.includes(p.sector)).length; b.querySelector('.dots').innerHTML = set.map((x) => '<i style="background:' + sectorColor(x) + '"></i>').join(''); b.querySelector('.cnt').textContent = n; b.title = n + ' active projects'; }); }
 $('f-toggle').addEventListener('click', (e) => { e.stopPropagation(); toggleFilters(); });
 document.addEventListener('click', (e) => { if (!$('filters').hidden && !e.target.closest('#filters')) toggleFilters(false); });
@@ -1521,12 +1535,20 @@ $('f-species').addEventListener('change', (e) => { S.species = e.target.value; d
 $('f-org').addEventListener('change', (e) => { S.org = e.target.value; draw(); });
 $('f-type').addEventListener('change', (e) => { S.type = e.target.value; draw(); });
 $('f-clear').addEventListener('click', () => { if (S.page === 'portfolio') S.gsector = ''; else S.year = ''; S.country = ''; S.org = ''; S.type = ''; $('f-year').value = ''; $('f-country').value = ''; draw(); });
-let resizeT = null; window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(draw, 200); });
 $('lg-g-run').style.background = dash.colors[0]; $('lg-g-past').style.background = dash.colors[0];
-const PAGE_DEPS = { overview: ['portfolio_now', 'overview', 'overview_facts', 'sectors', 'types'], all: ['dist', 'monthly', 'item_rows', 'sectors'], inkind: ['dist', 'monthly', 'item_rows', 'overview'], integration: ['dist', 'monthly', 'item_rows', 'clients', 'overview'], livestock: ['dist', 'item_rows', 'monthly', 'survey_rows', 'registry_rows', 'overview', 'dist_recipient'], health: ['monthly', 'dist', 'item_rows', 'camp', 'mhpss_scores', 'overview'], portfolio: ['overview', 'active_projects', 'reporting_matrix', 'recent_reports', 'grant_rows', 'project_timeline', 'monitoring', 'narratives', 'mon_summary'] };
-const SEEN = { ids: new WeakMap(), n: 0, sig: '' };
-const stamp = (id) => { const d = dash.data(id); if (d.status !== 'ok' || d.data === null || typeof d.data !== 'object') return d.status; if (!SEEN.ids.has(d.data)) SEEN.ids.set(d.data, ++SEEN.n); return SEEN.ids.get(d.data); };
-dash.onData(() => { const sig = S.page + '|' + PAGE_DEPS[S.page].map(stamp).join(',') + '|' + (OPEN.p ? stamp('narratives') + '/' + stamp('monitoring') + '/' + stamp('mon_summary') : ''); if (sig === SEEN.sig) { warm(); return; } SEEN.sig = sig; draw(); });
+const PAGE_DEPS = { overview: ['portfolio_now', 'overview', 'overview_facts', 'sector_list', 'type_list'], all: ['dist', 'monthly', 'item_rows', 'sector_list'], inkind: ['dist', 'monthly', 'item_rows', 'overview'], integration: ['dist', 'monthly', 'item_rows', 'client_origins', 'overview'], livestock: ['dist', 'item_rows', 'monthly', 'survey_rows', 'registry_rows', 'overview', 'recipient_types'], health: ['monthly', 'dist', 'item_rows', 'camp_months', 'mhpss_scores', 'overview'], portfolio: ['overview', 'active_projects', 'reporting_matrix', 'recent_reports', 'grant_rows', 'project_timeline', 'monitoring', 'narratives', 'visit_summaries'] };
+const SEEN = { ids: new WeakMap(), n: 0, page: null, dlg: '', late: false, w: 0 };
+const stamp = (id) => { const d = dataOf(id); if (d.status !== 'ok' || d.data === null || typeof d.data !== 'object') return d.status; if (!SEEN.ids.has(d.data)) SEEN.ids.set(d.data, ++SEEN.n); return SEEN.ids.get(d.data); };
+const pageSig = () => S.page + '|' + PAGE_DEPS[S.page].map(stamp).join(',');
+const dlgSig = () => (OPEN.p ? ['narratives', 'monitoring', 'visit_summaries'].map(stamp).join('/') : '');
+function tick() {
+PASS.n++; const ds = dlgSig(); if (ds !== SEEN.dlg) { SEEN.dlg = ds; if (OPEN.p) { fillDialogVisits(); fillDialogReports(); } }
+if (pageSig() !== SEEN.page) { if (OPEN.p && SEEN.page !== null) SEEN.late = true; else { draw(); return; } }
+warm();
+}
+dash.onData(tick);
+$('ov-dialog').addEventListener('close', () => { OPEN.p = null; SEEN.dlg = ''; if (SEEN.late) { SEEN.late = false; tick(); } });
+if (window.ResizeObserver) { SEEN.w = root.clientWidth; new window.ResizeObserver(() => { const w = root.clientWidth; if (!w || w === SEEN.w) return; SEEN.w = w; clearTimeout(SEEN.rt); SEEN.rt = setTimeout(draw, 160); }).observe(root); } else window.addEventListener('resize', () => { clearTimeout(SEEN.rt); SEEN.rt = setTimeout(draw, 200); });
 show(PAGES[location.hash.slice(1)] || ['#reporting', '#impact'].includes(location.hash) ? location.hash.slice(1) : 'overview', false);</script>
 </body>
 </html>
