@@ -1,18 +1,24 @@
 {
-  "generated": "2026-12-02T04:29:11.046Z",
+  "generated": "2026-12-02T11:42:14.841Z",
   "narratives": false,
+  "visit_summaries": false,
   "rows": {
     "orgs": 209,
     "locations": 532,
-    "reports": 510,
-    "report_measures": 503,
+    "sectors": 8,
+    "types": 18,
+    "reports": 511,
+    "report_measures": 504,
     "report_progress": 0,
     "report_impact": 0,
+    "report_challenges": 0,
+    "report_next": 0,
     "projects": 137,
     "grants": 117,
     "distributions": 6227,
     "dist_loc": 6227,
     "dist_resp": 6227,
+    "dist_recipient": 78,
     "items": 7347,
     "gr_measures": 114,
     "gr_vol": 118,
@@ -24,7 +30,8 @@
     "reg_total": 21,
     "reg_demo": 44,
     "reg_origin": 42,
-    "survey": 1785,
-    "mon_visits": 0
+    "survey": 1805,
+    "mon_visits": 26,
+    "mon_summary": 0
   }
 }
