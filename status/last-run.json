@@ -1,10 +1,10 @@
 {
-  "generated": "2026-12-03T04:34:47.312Z",
+  "generated": "2026-12-03T17:50:42.640Z",
   "narratives": true,
   "visit_summaries": true,
   "rows": {
-    "orgs": 209,
-    "locations": 532,
+    "orgs": 204,
+    "locations": 533,
     "sectors": 8,
     "types": 18,
     "reports": 512,
@@ -13,8 +13,8 @@
     "report_impact": 367,
     "report_challenges": 509,
     "report_next": 509,
-    "projects": 137,
-    "grants": 117,
+    "projects": 138,
+    "grants": 118,
     "distributions": 6227,
     "dist_loc": 6227,
     "dist_resp": 6227,
@@ -31,7 +31,9 @@
     "reg_demo": 44,
     "reg_origin": 42,
     "survey": 1806,
-    "mon_visits": 26,
-    "mon_summary": 6
+    "mon_visits": 34,
+    "mon_summary": 30,
+    "dist_kinds": 6227,
+    "mon_team": 0
   }
 }
