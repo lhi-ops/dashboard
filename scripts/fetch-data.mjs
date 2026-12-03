@@ -38,6 +38,9 @@ const FIXTURES = process.env.AI_FIXTURES || '';
 const INSPECT = process.env.INSPECT === 'true';
 const INCLUDE_NARRATIVES = process.env.INCLUDE_NARRATIVES === 'true';
 // visit summaries follow the report texts unless they have a setting of their own
+// Team members of monitoring visits (staff names). On unless INCLUDE_TEAM=false.
+const INCLUDE_TEAM = process.env.INCLUDE_TEAM !== 'false';
+const DATABASE_ID = 'cbtzlpzmdro14ze1kl'; // LHI 1.0
 const INCLUDE_VISIT_SUMMARIES = process.env.INCLUDE_VISIT_SUMMARIES ? process.env.INCLUDE_VISIT_SUMMARIES === 'true' : INCLUDE_NARRATIVES;
 const OUT = process.env.OUT || 'docs/data.json';
 
@@ -57,7 +60,7 @@ const FORMS = {
   sector: { id: 'cqahtpamdx5irmgs', name: 'Sector', keep: ['_id', 'sector_name', 'sector_definition'], need: ['sector_name'] },
   type: { id: 'cq0e2ocmssou1iv1f', name: 'Type', keep: ['_id', 'type_name', 'type_definition'], need: ['type_name'] },
   grant: { id: 'crny6rvmftlj9f0e', name: 'Grant', keep: ['_id', 'grant_code', 'grant_start', 'grant_end', 'grant_budget', 'grant_description'], need: ['grant_code', 'grant_start'] },
-  report: { id: 'c3gddpxme5h2rcua', name: 'Report', keep: ['_id', 'date', 'report_date', 'report_type', 'project_code_calc', 'mhpss_total_part_hrs', 'mhpss_total_act_hrs', 'pss_unq_part_month', 'mh_unq_part_month', 'med_total_treatments', 'med_total_severe', 'med_uniq_minor', 'med_uniq_adult', 'volunteer_total_hrs', 'ed_adult_activity_hrs', 'ed_uniq_part_adult_total', ...(INCLUDE_NARRATIVES ? ['progress', 'impact', 'challenges', 'next_steps'] : [])], need: ['date', 'project_code_calc', 'report_type'] },
+  report: { id: 'c3gddpxme5h2rcua', name: 'Report', keep: ['_id', 'date', 'report_date', 'report_type', 'project_code_calc', 'mhpss_total_part_hrs', 'mhpss_total_act_hrs', 'pss_unq_part_month', 'mh_unq_part_month', 'med_total_treatments', 'med_total_severe', 'med_uniq_minor', 'med_uniq_adult', 'volunteer_total_hrs', 'ed_adult_activity_hrs', 'ed_uniq_part_adult_total', 'shelter_minors', 'shelter_adults', ...(INCLUDE_NARRATIVES ? ['progress', 'impact', 'challenges', 'next_steps'] : [])], need: ['date', 'project_code_calc', 'report_type'] },
   inkind: { id: 'chkrlrdmdro14ze1lh', name: 'In-Kind Assistance', keep: ['_id', 'date', 'dist_code', 'project_code_calc', 'dist_country', 'dist_location', 'dist_response', 'dist_item_label', 'dist_item_count', 'dist_hh', 'dist_indv', 'dist_indv_adult', 'dist_indv_minor', 'dist_fmv', 'dist_weight_kg', 'dist_revolve_group'], need: ['date', 'dist_code', 'project_code_calc', 'dist_fmv'] },
   itemline: { id: 'cflrslrmdro14ze1kp', name: 'Item Selection', keep: ['_id', 'Parent', '@parent', 'item_ref', 'item_category', 'item_source', 'item_count', 'item_fmv', 'item_weight_kg'], need: ['item_ref', 'item_fmv'] },
   grReport: { id: 'cr8k3rcmdro14ze1kr', name: 'LHI_GR Report', keep: ['_id', 'date', 'project_code_calc', 'mhpss_total_part_hrs', 'mhpss_total_act_hrs', 'volunteer_total_hrs', 'ed_adult_activity_hrs', 'volunteer_poc_nr'], need: ['date', 'project_code_calc'] },
@@ -70,10 +73,10 @@ const FORMS = {
   mhpssUa: { id: 'c8h29f0mj2wtogs2', name: 'OP_UA MHPSS Survey', keep: ['_id', 'date', 'attendance_safe_num', 'attendance_connect_num', 'attendance_learn_num', 'attendance_relevance_num', 'attendance_impact_num'], need: ['date'] },
   mhpssCamp: { id: 'c5hldsbmnt54y8zvj', name: 'Camp Survey', keep: ['_id', 'date', 'attendance', 'attendance_safe_num', 'attendance_connect_num', 'attendance_learn_num', 'attendance_relevance_num', 'attendance_impact_num'], need: ['date'] },
   // The monitoring form's fields have no codes, so the API names them by label or by id.
-  monitoring: { id: 'civth8xmh26i4jo2', name: 'Monitoring - Project Visit', keep: ['date', 'start', 'status', 'project', 'summary'], need: [],
+  monitoring: { id: 'civth8xmh26i4jo2', name: 'Monitoring - Project Visit', keep: ['date', 'start', 'status', 'project', 'summary', 'team'], need: [],
     // reduce each visit straight away to its last day, first day, status, the project it points to and, only when
     // switched on, its summary; the other notes of a visit (takeaways, next steps, team members) are never read
-    transform: (r) => ({ date: r['Last Day'] ?? r.Date ?? r.cqt1af4mh26iou84 ?? null, start: r['Start Day'] ?? r.cmohsvomx55ppwx4 ?? null, status: r.Status ?? r.cwzodltmh4irtaqk ?? null, project: Object.values(r).map(refId).find((v) => typeof v === 'string' && PROJECT_IDS.has(v)) || null, summary: INCLUDE_VISIT_SUMMARIES ? r.Summary ?? r.csnp301mx55se3s8 ?? null : null }) },
+    transform: (r) => ({ date: r['Last Day'] ?? r.Date ?? r.cqt1af4mh26iou84 ?? null, start: r['Start Day'] ?? r.cmohsvomx55ppwx4 ?? null, status: r.Status ?? r.cwzodltmh4irtaqk ?? null, project: Object.values(r).map(refId).find((v) => typeof v === 'string' && PROJECT_IDS.has(v)) || null, summary: INCLUDE_VISIT_SUMMARIES ? r.Summary ?? r.csnp301mx55se3s8 ?? null : null, team: INCLUDE_TEAM ? r['Team Member'] ?? r.cmr3uihmioosnh38fy ?? null : null }) },
 };
 
 // ---- small helpers -------------------------------------------------------------------------
@@ -141,7 +144,7 @@ D.types = F.type.map((x) => ({ type_name: x.type_name, type_definition: cleanTex
 // reports: submissions, monthly figures and (optionally) narratives
 const reports = F.report.map((r) => ({ ...r, month: month(r.date), submitted: day(r.report_date) })).filter((r) => r.month && r.project_code_calc);
 D.reports = groupBy(reports.filter((r) => r.submitted), (r) => [r.submitted, r.project_code_calc, r.report_type, r.month], (k) => ({ 'Submission Date': k[0], 'Project Code CALC': k[1], 'Report Type': k[2], 'Report Month': k[3], reports: 0 }), (o) => { o.reports += 1; });
-const RM = { mhpss_part_hrs: 'mhpss_total_part_hrs', mhpss_act_hrs: 'mhpss_total_act_hrs', pss_unique: 'pss_unq_part_month', mh_unique: 'mh_unq_part_month', med_treatments: 'med_total_treatments', med_severe: 'med_total_severe', med_children: 'med_uniq_minor', med_adults: 'med_uniq_adult', volunteer_hrs: 'volunteer_total_hrs', voc_training_hrs: 'ed_adult_activity_hrs' };
+const RM = { mhpss_part_hrs: 'mhpss_total_part_hrs', mhpss_act_hrs: 'mhpss_total_act_hrs', pss_unique: 'pss_unq_part_month', mh_unique: 'mh_unq_part_month', med_treatments: 'med_total_treatments', med_severe: 'med_total_severe', med_children: 'med_uniq_minor', med_adults: 'med_uniq_adult', volunteer_hrs: 'volunteer_total_hrs', voc_training_hrs: 'ed_adult_activity_hrs', shelter_minors: 'shelter_minors', shelter_adults: 'shelter_adults' };
 D.report_measures = groupBy(reports, (r) => [r.month, r.project_code_calc], (k) => ({ month: k[0], code: k[1], ...Object.fromEntries(Object.keys(RM).map((m) => [m, 0])), voc_people_cum: 0, reports: 0 }), (o, r) => { for (const [m, f] of Object.entries(RM)) o[m] += n0(r[f]); o.voc_people_cum = Math.max(o.voc_people_cum, n0(r.ed_uniq_part_adult_total)); o.reports += 1; });
 const narrative = (f) => (INCLUDE_NARRATIVES ? reports.filter((r) => r[f]).map((r) => ({ month: r.month, code: r.project_code_calc, text: cleanText(r[f]), n: 1 })) : []);
 D.report_progress = narrative('progress'); D.report_impact = narrative('impact'); D.report_challenges = narrative('challenges'); D.report_next = narrative('next_steps');
@@ -196,15 +199,38 @@ D.reg_origin = groupBy(reg.filter((r) => r.origin), (r) => [r.code, r.origin], (
 D.survey = F.survey.filter((s) => s.hh_name && num(s.MONTHS_SINCE_DIST) !== null).map((s) => ({ hh_name: pseudonym('h', refId(s.hh_name)), project: refId(s.project), date: day(s.date), survey_type: s.survey_type || '', hh_livestock_type: s.hh_livestock_type || '', MONTHS_SINCE_DIST: num(s.MONTHS_SINCE_DIST), livestock_total: num(s.livestock_total), livestock_birth: num(s.livestock_birth), livestock_death: num(s.livestock_death), livestock_sell: num(s.livestock_sell), livestock_income: s.livestock_income === null || s.livestock_income === undefined || s.livestock_income === '' ? null : 1, INCOME_SCORE: num(s.INCOME_SCORE), RETENTION_RATE: round(num(s.RETENTION_RATE), 4), lesspref_7d: num(s.lesspref_7d), reduce_meals_7d: num(s.reduce_meals_7d), borrow_7d: num(s.borrow_7d), livestock_milk_day: num(s.livestock_milk_day) }));
 
 // monitoring visits: first and last day, project, status; the summary only when switched on
-const visits = F.monitoring.map((v) => { const date = day(v.date); const code = codeOfProject(v.project); return date && v.status && code ? { date, start: day(v.start) || date, code, status: String(v.status), summary: v.summary } : null; }).filter(Boolean);
+const visits = F.monitoring.map((v) => { const date = day(v.date); const code = codeOfProject(v.project); return date && v.status && code ? { date, start: day(v.start) || date, code, status: String(v.status), summary: v.summary, team: v.team } : null; }).filter(Boolean);
 D.mon_visits = visits.map((v) => ({ date: v.date, start: v.start, code: v.code, status: v.status, visits: 1 }));
 D.mon_summary = visits.filter((v) => v.summary && String(v.summary).trim()).map((v) => ({ date: v.date, code: v.code, text: cleanText(v.summary) }));
+// how many different items each distribution holds (the page writes "N items of K kinds")
+{ const kinds = new Map(); for (const l of F.itemline) { const id = refId(l.Parent ?? l['@parent']); const it = refId(l.item_ref); if (!id || !it || !publicCode.has(id)) continue; if (!kinds.has(id)) kinds.set(id, new Set()); kinds.get(id).add(it); }
+  D.dist_kinds = [...kinds].map(([id, set]) => ({ dist_code: publicCode.get(id), kinds: set.size })); }
+// team members of monitoring visits: the visit holds references to Contact records; only the contact's name is read.
+// The Contact form is found by its label in the database tree. If that fails, the run goes on and trips show without names.
+D.mon_team = [];
+if (INCLUDE_TEAM) {
+  try {
+    let contacts = null;
+    if (FIXTURES) { try { contacts = JSON.parse(await readFile(`${FIXTURES}/contact.json`, 'utf8')); } catch { contacts = null; } } else {
+      const tree = await fetch(`${BASE}/resources/databases/${DATABASE_ID}`, { headers: { Authorization: `Bearer ${TOKEN}`, Accept: 'application/json' } });
+      if (tree.ok) { const body = await tree.json(); const form = (body.resources || []).find((x) => String(x.label || x.name || '').trim() === 'Contact' && /FORM/i.test(String(x.type || '')));
+        if (form) { for (const url of [`${BASE}/resources/query/v43/form/${form.id}`, `${BASE}/resources/form/${form.id}/query`]) { const res = await fetch(url, { headers: { Authorization: `Bearer ${TOKEN}`, Accept: 'application/json' } }); if (res.ok) { const b = await res.json(); const rows = Array.isArray(b) ? b : b.rows || b.records || b.data; if (Array.isArray(rows)) { contacts = rows; break; } } } } }
+    }
+    if (contacts) {
+      const nameById = new Map(contacts.map((c) => [String(c._id ?? c['@id'] ?? c.id), c.contact_name ?? c.Name ?? null]).filter(([, n]) => n));
+      const idsOf = (v) => (v == null ? [] : Array.isArray(v) ? v.flatMap(idsOf) : typeof v === 'object' ? idsOf(v.id ?? v._id ?? Object.values(v)) : String(v).split(/[\s,;|]+/).filter(Boolean));
+      const seen = new Set();
+      for (const v of visits) for (const id of idsOf(v.team)) { const name = nameById.get(String(id)); const k = v.date + '|' + v.code + '|' + name; if (name && !seen.has(k)) { seen.add(k); D.mon_team.push({ date: v.date, code: v.code, name: String(name) }); } }
+      log(`Monitoring team members: ${D.mon_team.length} names on ${new Set(D.mon_team.map((x) => x.date + x.code)).size} visits`);
+    } else log('Monitoring team members: the Contact form could not be read; trips are shown without names.');
+  } catch (e) { D.mon_team = []; log('Monitoring team members: skipped (' + (e.message || e) + ')'); }
+}
 
 // ---- audit: stop if anything personal slipped through -----------------------------------------
 const ALLOWED_NAME_KEYS = new Set(['org_name', 'location_name', 'project_name', 'sector_name', 'type_name', 'hh_name']); // hh_name holds the pseudonym
 const problems = [];
 for (const [id, rows] of Object.entries(D)) for (const r of rows) for (const [k, v] of Object.entries(r)) {
-  if (/(^|_)(name|phone|tel|mobile|address|dob|birth(day|date)?|email|contact|signature|notes?)$/i.test(k) && !ALLOWED_NAME_KEYS.has(k) && k !== 'livestock_birth') problems.push(`${id}: field "${k}" is not allowed in the output`);
+  if (/(^|_)(name|phone|tel|mobile|address|dob|birth(day|date)?|email|contact|signature|notes?)$/i.test(k) && !ALLOWED_NAME_KEYS.has(k) && k !== 'livestock_birth' && !(id === 'mon_team' && k === 'name')) problems.push(`${id}: field "${k}" is not allowed in the output`);
   if (typeof v === 'string') { if (EMAIL.test(v)) problems.push(`${id}.${k}: contains an e-mail address`); EMAIL.lastIndex = 0; const ph = (v.match(PHONE) || []).filter(phoneLike); if (ph.length) problems.push(`${id}.${k}: contains a phone-like number`); }
   if (problems.length > 20) break;
 }
