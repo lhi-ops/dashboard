@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>LHI | Operations</title>
+<title>LHI · Operations</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>(function(){var h=document.documentElement;function s(){var t=h.getAttribute('data-theme');if(t==='light'||t==='dark'){h.setAttribute('data-mode',t)}else{h.removeAttribute('data-mode')}}s();if(typeof MutationObserver==='function'){new MutationObserver(s).observe(h,{attributes:true,attributeFilter:['data-theme']})}})();</script>
 <style>
   /* The look of the dashboard: sizes, spacing and colors, in a light and a dark set. */
@@ -43,7 +45,7 @@
   #stamp { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 2rem 0 0; line-height: 1.5; }
 </style>
 <style>.lhi{font-family:var(--font-anthropic-sans);font-variant-numeric:tabular-nums}
-.lhi h1{font-family:var(--font-anthropic-sans);font-weight:var(--cds-font-weight-medium);letter-spacing:-0.01em;font-size:var(--cds-font-size-title);margin:0 0 var(--cds-gap-xs)}
+.lhi h1{font-family:var(--font-anthropic-serif);font-weight:var(--cds-font-weight-medium);letter-spacing:-0.01em;font-size:var(--cds-font-size-title);margin:0 0 var(--cds-gap-xs)}
 .lhi .nav{display:flex;flex-wrap:wrap;gap:var(--cds-gap-xs);margin:0 0 var(--cds-gap-lg)}
 .lhi .nav button{font:inherit;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:999px;padding:0.25rem 0.75rem;cursor:pointer}
 .lhi .nav button:hover{color:var(--color-fg)}
@@ -100,10 +102,19 @@
 :root[data-mode=dark] .lhi .bar-cell span.bar{opacity:0.5}
 @media (prefers-color-scheme:dark){:root:not([data-mode]) .lhi .bar-cell span.bar{opacity:0.5}}
 .lhi h1{display:flex;align-items:center;gap:0.5rem}
-.lhi h1 img{height:1.35em;width:auto;flex:none}
-.lhi .top{display:flex;align-items:center;justify-content:space-between;gap:var(--cds-gap-md)}
-.lhi .tbtn{flex:0 0 auto;width:2rem;height:2rem;display:inline-grid;place-items:center;padding:0;border-radius:50%;border:1px solid var(--color-border-line);background:var(--color-panel);color:var(--color-fg-muted);cursor:pointer}
-.lhi .tbtn:hover{color:var(--color-fg)}
+.lhi h1{gap:0.6rem;font-size:1.45rem;line-height:1.2;font-weight:400}
+.lhi h1 img{height:1.75em;width:auto;flex:none;margin-right:0.1rem}
+.lhi h1 b{font-weight:600;letter-spacing:0.03em}
+.lhi h1 i{width:4px;height:4px;border-radius:50%;background:color-mix(in srgb,var(--color-fg) 40%,transparent);margin:0 0.1rem}
+.lhi h1 span{color:color-mix(in srgb,var(--color-fg) 72%,transparent);letter-spacing:0}
+.lhi{scroll-margin-top:6rem}
+.lhi .top{display:flex;align-items:center;justify-content:space-between;gap:var(--cds-gap-md);margin:0 0 var(--cds-gap-sm);padding:0 4px 0 2px}
+.lhi .top h1{margin:0}
+.lhi .tbtn{flex:0 0 auto;width:1.9rem;height:1.9rem;display:inline-grid;place-items:center;padding:0;border-radius:var(--cds-radius);border:0;background:transparent;color:var(--color-fg-muted);cursor:pointer}
+.lhi .tbtn:hover{color:var(--color-fg);background:var(--color-bg)}
+.lhi .nav .fbtn svg{flex:none}
+.lhi #q-narr{min-width:min(24rem,100%)}
+@media (max-width:480px){.lhi .nav .fbtn .fl{display:none}.lhi .nav .fctl select{max-width:4.4rem}}
 .lhi .tbtn svg{width:1rem;height:1rem;display:block}
 @media print{.lhi .tbtn{display:none}}
 .lhi .nav button.on{color:var(--color-bg);background:var(--color-fg);border-color:var(--color-fg)}
@@ -119,7 +130,9 @@
 .lhi .chip.up{color:var(--color-ok)} .lhi .chip.down{color:var(--color-bad)}
 .lhi .chart.map{min-height:280px;overflow:hidden;border-radius:var(--cds-radius)}
 .lhi .grid.inner{gap:var(--cds-gap-lg)}
+.lhi .grid.two > *{flex-basis:34%}
 .lhi .tbox.short{max-height:19rem}
+.lhi .tbox.slim{max-height:15rem}
 .lhi .dlg-dists .tbox.short{max-height:11.6rem}
 .lhi .dlg-dists thead th{position:sticky;top:0;background:var(--color-panel);z-index:1}
 .lhi .clip{display:inline-block;max-width:22rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
@@ -220,6 +233,8 @@ dialog .ptop{padding-right:2.4rem}
 .lhi .rep h5{font-size:0.7rem;letter-spacing:0.05em;text-transform:uppercase;color:var(--color-fg-muted);margin:var(--cds-gap-md) 0 0.2rem;font-weight:var(--cds-font-weight-medium)}
 .lhi .rep p{margin:0;font-size:var(--cds-font-size-body);line-height:1.6;white-space:pre-line;max-width:46rem;color:var(--color-fg)}
 .lhi .replist{min-height:4rem}
+.lhi .replist.scroll{max-height:26rem;overflow:auto}
+.lhi #card-reports{scroll-margin-top:5rem}
 .lhi .rep .sum{font-size:var(--cds-font-size-caption);display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:baseline}
 .lhi .rep .sum b{font-weight:var(--cds-font-weight-medium)}
 .lhi .rep .flag{margin:0}
@@ -260,23 +275,25 @@ dialog .ptop{padding-right:2.4rem}
 .lhi .nav .fctl select{border:0;background:transparent;padding:0.35rem 0.3rem;font-weight:var(--cds-font-weight-medium);color:var(--color-fg);max-width:7rem}
 .lhi .nav .fbtn.open, .lhi .nav .fbtn.has{color:var(--color-fg);background:var(--color-bg)}
 .lhi .nav .cnt{font-size:0.68rem;font-weight:400;min-width:1.1rem;text-align:center;padding:0 0.3rem;border-radius:999px;background:var(--color-fg);color:var(--color-bg)}
-.lhi .nav .imp{display:inline-flex;align-items:center;flex:0 0 auto;border-radius:var(--cds-radius);transition:background-color .25s ease}
-.lhi .nav .imp.open{background:var(--color-bg)}
-.lhi .nav .impsub{display:inline-flex;align-items:center;gap:2px;overflow:hidden;white-space:nowrap;max-width:var(--w, 16rem);opacity:1;transition:max-width .32s cubic-bezier(.2,.8,.2,1),opacity .24s ease}
-.lhi .nav .impsub.shut{max-width:0;opacity:0;visibility:hidden;transition:max-width .18s cubic-bezier(.2,.8,.2,1),opacity .1s ease,visibility 0s linear .18s}
-.lhi .nav .impic{display:none}
-.lhi .nav .imp.open .impic{display:block}
-.lhi .nav .imp.open > button[data-go="impact"]{background:transparent;color:var(--color-fg-muted);padding:0.42rem 0.3rem 0.42rem 0.6rem;cursor:default}
-.lhi .nav .imp.open > button[data-go="impact"] > span{display:none}
-.lhi .nav .impsub button:hover{background:var(--color-panel)}
-.lhi .nav .impsub button.on,.lhi .nav .impsub button.on:hover{color:var(--color-bg);background:var(--color-fg)}
-@media (prefers-reduced-motion:reduce){.lhi .nav .imp,.lhi .nav .impsub,.lhi .nav .impsub.shut{transition:none}}
+.lhi .row2{display:flex;align-items:center;gap:0.6rem;padding:8px 2px 0;overflow-x:auto;scrollbar-width:none;animation:r2 .22s ease}
+.lhi .row2[hidden]{display:none} .lhi .row2::-webkit-scrollbar{display:none}
+@keyframes r2{from{opacity:0;transform:translateY(-5px)}}
+.lhi .seg{display:inline-flex;flex:none;gap:2px;padding:3px;border-radius:var(--cds-radius);background:color-mix(in srgb,var(--color-fg) 8%,transparent)}
+.lhi .seg button{font:inherit;font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);background:transparent;border:0;border-radius:calc(var(--cds-radius) - 2px);padding:0.3rem 0.9rem;cursor:pointer;white-space:nowrap}
+.lhi .seg button:hover{color:var(--color-fg)}
+.lhi .seg button.on{color:var(--color-fg);background:var(--color-panel);box-shadow:0 0 0 1px var(--color-border-line),0 1px 2px rgba(0,0,0,.1)}
+.lhi .seg button:focus-visible{outline:2px solid var(--color-fg-muted);outline-offset:1px}
+.lhi .row2 .secnav{padding:0 0 0 0.6rem;border-left:1px solid var(--color-border-line);flex:1 1 auto}
+.lhi .row2 .secnav:first-child{padding-left:0;border-left:0}
+.lhi .seg[hidden]{display:none}
+.lhi .nav .seg{margin-left:0.35rem;animation:r2 .22s ease}
+@media (prefers-reduced-motion:reduce){.lhi .row2{animation:none}}
 .lhi .bar .nav .fctl{position:sticky;right:-4px;background:var(--color-panel);padding:0 4px;box-shadow:-8px 0 8px -6px var(--color-panel)}
 .lhi .subnav{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:none;padding:6px 2px 0;min-width:0}
 .lhi .subnav[hidden]{display:none} .lhi .subnav::-webkit-scrollbar{display:none}
 .lhi .subnav button{flex:0 0 auto;display:inline-flex;align-items:center;gap:0.4rem;white-space:nowrap;font:inherit;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);background:transparent;border:1px solid transparent;border-radius:999px;padding:0.3rem 0.75rem;cursor:pointer}
 .lhi .subnav button:hover{color:var(--color-fg);border-color:var(--color-border-line)}
-.lhi .subnav button.on{color:var(--color-fg);background:var(--color-panel);border-color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
+.lhi .subnav button.on{color:var(--color-fg);background:var(--color-panel);border-color:var(--color-fg-muted)}
 .lhi .subnav button:focus-visible{outline:2px solid var(--color-fg-muted);outline-offset:1px}
 .lhi .subnav .dots{display:inline-flex;gap:2px} .lhi .subnav .dots i{width:0.55rem;height:0.55rem;border-radius:50%;display:inline-block}
 .lhi .subnav .cnt{font-size:0.68rem;color:var(--color-fg-muted)} .lhi .subnav .cnt:empty, .lhi .subnav .dots:empty{display:none}
@@ -342,9 +359,26 @@ dialog .ptop{padding-right:2.4rem}
 .lhi #t-matrix tbody tr:hover td{background:color-mix(in srgb, var(--color-fg) 3%, transparent)}
 .lhi .dot{width:0.8rem;height:0.8rem;vertical-align:middle}
 .lhi .legend .dot{width:0.65rem;height:0.65rem;margin-right:0.3rem}
-.lhi .lead{font-family:var(--font-anthropic-serif);font-size:1.3rem;line-height:1.4;margin:var(--cds-gap-sm) 0 var(--cds-gap-lg);max-width:58rem;text-wrap:pretty}
+.lhi .lead{font-family:var(--font-anthropic-serif);font-size:1.15rem;line-height:1.45;margin:var(--cds-gap-sm) 0 var(--cds-gap-lg);max-width:58rem;text-wrap:pretty}
 .lhi .lead:empty{display:none}
+.lhi #q{font:inherit;font-size:var(--cds-font-size-caption);width:10.5rem;padding:0.3rem 0.6rem;margin-right:0.25rem;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg);color:var(--color-fg)}
+.lhi #q:hover{border-color:color-mix(in srgb,var(--color-fg) 30%,transparent)}
+.lhi #q:focus{outline:2px solid var(--color-fg-muted);outline-offset:1px}
+.lhi #q{padding-left:1.7rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23888' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.5'/%3E%3Cpath d='M10.5 10.5L14 14'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:0.5rem 50%;background-size:0.85rem;transition:width .15s ease}
+@media (max-width:919px){.lhi #q:not(:focus):placeholder-shown{width:2rem;padding-right:0;cursor:pointer}.lhi #q:not(:focus):placeholder-shown::placeholder{color:transparent}.lhi #q:focus,.lhi #q:not(:placeholder-shown){width:8.5rem}}
+.lhi .bar .chipline .count{font-size:0.72rem}
+.lhi .rep.clamp > p{display:none}
+.lhi .rep.clamp > h5{display:none}
+.lhi .rep.clamp > .peek{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.lhi .rep .peek{display:none}
+.lhi .pdialog .rep p{font-size:var(--tdf,var(--cds-font-size-caption));line-height:1.5}
+.lhi .repbox{max-height:15.2rem;overflow:auto;margin-bottom:var(--cds-gap-xs)}
+.lhi .rep .more{display:none}
+.lhi .rep.clamp .more{display:inline}
 .lhi .tin{display:contents}
+.lhi #delivered > .tiles,.lhi #reached > .tiles{--n:2;display:grid!important;grid-template-columns:repeat(var(--n),minmax(0,19rem))}.lhi #delivered > .tiles .tile,.lhi #reached > .tiles .tile{max-width:none!important}
+.lhi .pair.keep{align-items:stretch}
+.lhi .nav .seg{margin-right:0.35rem}
 .lhi #delivered > .tiles,.lhi #reached > .tiles,.lhi #portfolio > .tiles{display:flex;flex-wrap:wrap}
 .lhi #delivered > .tiles .tile,.lhi #reached > .tiles .tile,.lhi #portfolio > .tiles .tile{flex:1 1 10.5rem;max-width:19rem}
 .lhi .subdef{display:block;margin-top:0.2rem}
@@ -352,11 +386,24 @@ dialog .ptop{padding-right:2.4rem}
 .lhi .sectop{margin-top:var(--cds-gap-md)}
 .lhi .sectop .defs{margin:var(--cds-gap-sm) 0 0}
 .lhi .pair.keep{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lhi .pair.keep > .card.wide{grid-column:auto}.lhi #by-pair.keep{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}.lhi #by-pair.keep .tbox{max-height:27rem}
+.lhi .pair .split{grid-template-columns:minmax(0,1fr)}
+.lhi #by-pair:not(.keep){grid-template-columns:minmax(0,1fr)}
+@media (min-width:761px){.lhi #by-pair:not(.keep) .split{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}}
+.lhi .stackcol{display:grid;gap:var(--cds-gap-md);align-content:start;min-width:0}
 @media (max-width:760px){.lhi .pair.keep{grid-template-columns:minmax(0,1fr)}}
 .lhi .subonly:empty{display:none}
 .lhi .pdialog .actions .go{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center;margin-left:auto}
-.lhi .pdialog .actions .go .muted{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
-.lhi .subonly{margin-bottom:0}
+.lhi .pdialog .actions .go .muted{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-right:0.3rem}
+.lhi .pdialog .actions .go{gap:0}
+.lhi .pdialog .actions .go .btn{border-radius:0;margin-left:-1px;font-weight:var(--cds-font-weight-medium);padding:0.45rem 0.95rem;position:relative}
+.lhi .pdialog .actions .go .btn span{color:var(--color-fg-muted);margin-left:0.2rem;transition:margin .15s ease}
+.lhi .pdialog .actions .go .btn:first-of-type{border-radius:var(--cds-radius) 0 0 var(--cds-radius)}
+.lhi .pdialog .actions .go .btn:last-of-type{border-radius:0 var(--cds-radius) var(--cds-radius) 0}
+.lhi .pdialog .actions .go .btn:only-of-type{border-radius:var(--cds-radius)}
+.lhi .pdialog .actions .go .btn:hover{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg);z-index:1}
+.lhi .pdialog .actions .go .btn:hover span{color:inherit;margin-left:0.4rem}
+.lhi .subonly{margin:0 0 var(--cds-gap-md)}
 .lhi .pswrap{margin:var(--cds-gap-md) 0 var(--cds-gap-lg)}
 .lhi .pswrap[hidden]{display:none}
 .lhi .pswrap .note{margin:0 0 var(--cds-gap-sm)}
@@ -411,15 +458,16 @@ dialog .ptop{padding-right:2.4rem}
 <body>
 <div class="wrap">
 <div class="lhi" id="top">
-<div class="top"><h1 id="title"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEYAAABICAMAAAB8+nPGAAAAYFBMVEVmVSnUrzmtjzQaGB7+20L/0D//7luMdC/+5yBEOiT+0kD/00D/vj7/qlT/0D//0T7/fwb/AAApJCAhHR8zMw1yYim/vz//f3/Mpjj+00AAAAAXFR4oIyD8zkD3yz4hHSCnmpuiAAAAIHRSTlP//v7+6fUM/w3/XKAEA6BXAgFUmQsGBAJf/gD+/v7+/mIEsWUAAAYxSURBVHjajZgJm6QoDIbDoaDW1d0zuyso/v9/OTkQwbJnu54+q/A1+RKSIISrV9/zj3Gaunnu8NtO09h7evN+eQFcQej7Odn59LKICsHff4ShVePE13Vdwlf+k2ya5+kadMbgko8n2dEdVqzlL3rTPtFW/3cM3osgXZevVwA6VZwCuv8F89GHfioQopgYo1E1hz+dfLh9i/Gv8MRl6XAG4rIsEU5SdyjSs3UMaoc+SNl1Pe49EGaJujFHXo8QXleYe/CT7ZqladnQKTJnPamNBk03zowTBimWM0WD2xerxQAMcVvU/P6ytj84UDzylu+mUVMoCi8oFMTiVVINxxe/Mublvc1+mGUxfBlioknrnIxxM+uehlZu2+86C8bf/LQbg5puZARjBqTMYECw2uQ77JjHHnfB3MKDjUkUYhLV4WLG0HtavOT4yx0K55k5IPI+q0wBiLw4W0O/5NqV4o861aBR8pkwr5c/Es6ATcNG5jAmsV4SKsXxhyYRZ5EH2JiHPTAOYx6NSVliyUJFVNRNQ2y8wvThqIO4lNMuzQ51SBLjNKusBBCGPjP4Vmy32NyTW4h59XYum1Eb8kOR7YhZMsawNRQx/KHbHd+ROYBSj6W4kB+bYqXxF20GJZ6SbWkgh+XvmjMiB9CYrqpRSUKBuYyXJBOzGewifcTitZgHYfrKGHGA3EEAqTvUGFRYvWNEHcQ86j2NOqIe+CvKrTVhHF/qKHxvTkkuQ/D1WyROzB5kPVPKGFYYBXqrPp1HbVqfSBz0itNZWb5esmBdWWHEnwKOlz8R85hbczjBWGRtaTeteVOJwiLQuX8F8PaE0eIVW6UqzK7wsL6V5s6DP7NZlTVx6iQSKGNYYfQMLgpzD89WGvFKkciUOgs7qCR9ybMtngNFl4zwKBthTY1XWBbMDBtjsO5wDcTPNjW/e/WASTDrUfhZFUkd5YwYZiQR0NIhvblEGHu0WZekVvKGktTRGbMgFF1VdbOpYwWHsFg8NddO3lDcEhadd9OSOEQ6XrY+xHR1m5VFsqE4dWBzHPxFDSxzXbTWlEr3g5K7C/dZx/WppA6nNGN45w+HT61EueZjnSOnmENVb08dmQNWs7gN9eJwrzkWSTvQZwza76gjCIeN55Yg1Zh4Qy4Vq1A0zSzciBjTZWsixkxv0kGKlMD9e93NQplLXKMMG4K1YMvsALNVC3Msp470gqhyEyRpeCeQKbRuk9lnzZHq5v1+iTkogAWztxbGOG6ALDNNPy4aguDQQG0VAZNkMcuAHLVzpI9Qo2CM5i6nJC0TJwd2vgEWTgDKYtmaK2XpQpVKOG7vI05iMFCR0IYGDDVQJ0eu4mmMMSP0JWbE2XTWRyJ21ESVW+HMHy8MsZhfUn168PvsmqjRox1WbZV4xyDImJUjZLj7cAB4FZatULa4+Iwczflz3oPcGsQU3HucpJtMl1REw1jGgH1+Rc7ZKcHEjRcM3NExCpLj1Dch9NVM78QOSzKey1OexCgvqFtQqm5Swzrumo+qjGKAZZ5WF8Nn4gi5WRJzKwMzdl+oJwGpVRdzeTbHGXLooPCO4lkAPnzf1QKobM96RdJ6ZcVcTbG9l8HEporDgS9b98KmmVOVluw984YY75uOlwN/XSwli6ChWDyx0LRFo8kbZ7toJFW6b7u5MiXlEbJrD3Pk11UnqSjZ2IRhuudJtG+HE+KY+J3MDYW2k98HWuQ87WnKoRS5citv4PLJU04x7bB/xIu23XBti7T49tCQjx79aT6hDXQRLddSMGXuvj4IsTzd6caxHWVKaStwPJj59lh2J05q5WnNWd9skQG9PSTeTuHi3lkFK5fr2iP/fkhkjm11HvLJI/9LSXB4ZGtKe4C+Tbbe7bq6SnrWntp08L3XTwagfbIwnmZbfWD2DipjwBiC/+7hgv+3daw+raBPB5Qc8n951HELrxEfHXTdfJxcyhzlsKB09GRhDKdHFG8PXujxTH5484bJLo0e0/V/HwPhih67hT05hbtM4XsWIaH/yUMpvlVP53Js4LZ67KGYEW7+Z8+28HTPP/+rNrmdzPYpB/+fPiJj124fIZgNS2zPXyF8LZ/+d//N8u8w+Prdf32Vf37982l+fb/2D1FwqqiCfVc2AAAAAElFTkSuQmCC">LHI | Operations</h1><button type="button" class="tbtn" id="f-theme" aria-label="Switch between light and dark mode"></button></div>
+<div class="top"><h1 id="title"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEYAAABICAMAAAB8+nPGAAAAYFBMVEVmVSnUrzmtjzQaGB7+20L/0D//7luMdC/+5yBEOiT+0kD/00D/vj7/qlT/0D//0T7/fwb/AAApJCAhHR8zMw1yYim/vz//f3/Mpjj+00AAAAAXFR4oIyD8zkD3yz4hHSCnmpuiAAAAIHRSTlP//v7+6fUM/w3/XKAEA6BXAgFUmQsGBAJf/gD+/v7+/mIEsWUAAAYxSURBVHjajZgJm6QoDIbDoaDW1d0zuyso/v9/OTkQwbJnu54+q/A1+RKSIISrV9/zj3Gaunnu8NtO09h7evN+eQFcQej7Odn59LKICsHff4ShVePE13Vdwlf+k2ya5+kadMbgko8n2dEdVqzlL3rTPtFW/3cM3osgXZevVwA6VZwCuv8F89GHfioQopgYo1E1hz+dfLh9i/Gv8MRl6XAG4rIsEU5SdyjSs3UMaoc+SNl1Pe49EGaJujFHXo8QXleYe/CT7ZqladnQKTJnPamNBk03zowTBimWM0WD2xerxQAMcVvU/P6ytj84UDzylu+mUVMoCi8oFMTiVVINxxe/Mublvc1+mGUxfBlioknrnIxxM+uehlZu2+86C8bf/LQbg5puZARjBqTMYECw2uQ77JjHHnfB3MKDjUkUYhLV4WLG0HtavOT4yx0K55k5IPI+q0wBiLw4W0O/5NqV4o861aBR8pkwr5c/Es6ATcNG5jAmsV4SKsXxhyYRZ5EH2JiHPTAOYx6NSVliyUJFVNRNQ2y8wvThqIO4lNMuzQ51SBLjNKusBBCGPjP4Vmy32NyTW4h59XYum1Eb8kOR7YhZMsawNRQx/KHbHd+ROYBSj6W4kB+bYqXxF20GJZ6SbWkgh+XvmjMiB9CYrqpRSUKBuYyXJBOzGewifcTitZgHYfrKGHGA3EEAqTvUGFRYvWNEHcQ86j2NOqIe+CvKrTVhHF/qKHxvTkkuQ/D1WyROzB5kPVPKGFYYBXqrPp1HbVqfSBz0itNZWb5esmBdWWHEnwKOlz8R85hbczjBWGRtaTeteVOJwiLQuX8F8PaE0eIVW6UqzK7wsL6V5s6DP7NZlTVx6iQSKGNYYfQMLgpzD89WGvFKkciUOgs7qCR9ybMtngNFl4zwKBthTY1XWBbMDBtjsO5wDcTPNjW/e/WASTDrUfhZFUkd5YwYZiQR0NIhvblEGHu0WZekVvKGktTRGbMgFF1VdbOpYwWHsFg8NddO3lDcEhadd9OSOEQ6XrY+xHR1m5VFsqE4dWBzHPxFDSxzXbTWlEr3g5K7C/dZx/WppA6nNGN45w+HT61EueZjnSOnmENVb08dmQNWs7gN9eJwrzkWSTvQZwza76gjCIeN55Yg1Zh4Qy4Vq1A0zSzciBjTZWsixkxv0kGKlMD9e93NQplLXKMMG4K1YMvsALNVC3Msp470gqhyEyRpeCeQKbRuk9lnzZHq5v1+iTkogAWztxbGOG6ALDNNPy4aguDQQG0VAZNkMcuAHLVzpI9Qo2CM5i6nJC0TJwd2vgEWTgDKYtmaK2XpQpVKOG7vI05iMFCR0IYGDDVQJ0eu4mmMMSP0JWbE2XTWRyJ21ESVW+HMHy8MsZhfUn168PvsmqjRox1WbZV4xyDImJUjZLj7cAB4FZatULa4+Iwczflz3oPcGsQU3HucpJtMl1REw1jGgH1+Rc7ZKcHEjRcM3NExCpLj1Dch9NVM78QOSzKey1OexCgvqFtQqm5Swzrumo+qjGKAZZ5WF8Nn4gi5WRJzKwMzdl+oJwGpVRdzeTbHGXLooPCO4lkAPnzf1QKobM96RdJ6ZcVcTbG9l8HEporDgS9b98KmmVOVluw984YY75uOlwN/XSwli6ChWDyx0LRFo8kbZ7toJFW6b7u5MiXlEbJrD3Pk11UnqSjZ2IRhuudJtG+HE+KY+J3MDYW2k98HWuQ87WnKoRS5citv4PLJU04x7bB/xIu23XBti7T49tCQjx79aT6hDXQRLddSMGXuvj4IsTzd6caxHWVKaStwPJj59lh2J05q5WnNWd9skQG9PSTeTuHi3lkFK5fr2iP/fkhkjm11HvLJI/9LSXB4ZGtKe4C+Tbbe7bq6SnrWntp08L3XTwagfbIwnmZbfWD2DipjwBiC/+7hgv+3daw+raBPB5Qc8n951HELrxEfHXTdfJxcyhzlsKB09GRhDKdHFG8PXujxTH5484bJLo0e0/V/HwPhih67hT05hbtM4XsWIaH/yUMpvlVP53Js4LZ67KGYEW7+Z8+28HTPP/+rNrmdzPYpB/+fPiJj124fIZgNS2zPXyF8LZ/+d//N8u8w+Prdf32Vf37982l+fb/2D1FwqqiCfVc2AAAAAElFTkSuQmCC"><b>LHI</b><i aria-hidden="true"></i><span>Operations</span></h1><button type="button" class="tbtn" id="f-theme" aria-label="Switch between light and dark mode"></button></div>
 <div class="bar">
 <div class="nav" role="tablist" aria-label="Pages">
-<button role="tab" data-go="overview" class="on"><span>Overview</span></button>
-<span class="imp" id="imp"><button role="tab" data-go="impact" aria-label="Impact"><svg class="impic" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M2.5 13.5h11M4.5 11V7.5M8 11V3.5M11.5 11V6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>Impact</span></button><span class="impsub shut" id="subnav"><button role="tab" data-go="delivered"><span>Delivered</span></button><button role="tab" data-go="reached"><span>Reached</span></button><button role="tab" data-go="changed"><span>Changed</span></button></span></span>
+<button role="tab" data-go="overview" class="on"><span>Portfolio</span></button>
+<span class="imp" id="imp"><button role="tab" data-go="impact"><span>Results</span></button></span>
 <button role="tab" data-go="portfolio" title="For program staff"><span>Grants</span></button>
 <span class="navsep grow" aria-hidden="true"></span>
-<span class="fctl" id="fctl"><select id="f-year" aria-label="Year"><option value="">All years</option></select><button type="button" class="fbtn" id="f-toggle" aria-expanded="false" aria-controls="filters">Filters<span class="cnt" id="f-count"></span></button></span>
+<span class="fctl" id="fctl"><input type="search" id="q" placeholder="Search…" aria-label="Search projects, places and partners"><select id="f-year" aria-label="Year"><option value="">All years</option></select><button type="button" class="fbtn" id="f-toggle" aria-expanded="false" aria-controls="filters" aria-label="Filters"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h12M4.5 8h7M7 12h2"/></svg><span class="fl">Filters</span><span class="cnt" id="f-count"></span></button></span>
 </div>
+<div class="row2" id="row2" hidden><span class="seg" id="subnav" role="tablist" aria-label="Results pages"><button role="tab" data-go="delivered"><span>Outputs</span></button><button role="tab" data-go="reached"><span>Reach</span></button><button role="tab" data-go="changed"><span>Outcomes</span></button></span>
 <div class="subnav secnav" id="secnav" aria-label="Sector" hidden>
 <button type="button" data-sec-go=""><span>All sectors</span></button>
 <button type="button" data-sec-go="Basic Needs"><span class="dots"></span><span>Basic Needs</span><span class="cnt"></span></button>
@@ -429,7 +477,7 @@ dialog .ptop{padding-right:2.4rem}
 <button type="button" data-sec-go="Health"><span class="dots"></span><span>Health</span><span class="cnt"></span></button>
 <button type="button" data-sec-go="Integration"><span class="dots"></span><span>Integration</span><span class="cnt"></span></button>
 <button type="button" data-sec-go="Shelter"><span class="dots"></span><span>Shelter</span><span class="cnt"></span></button>
-</div>
+</div></div>
 <div class="filters" id="filters" hidden>
 <label id="f-sector-wrap">Sector <select id="f-gsector" aria-label="Sector"><option value="">All sectors</option></select></label>
 <label>Country <select id="f-country" aria-label="Country"><option value="">All countries</option></select></label>
@@ -440,8 +488,7 @@ dialog .ptop{padding-right:2.4rem}
 <div class="chipline" id="f-chips"></div>
 </div>
 <section class="page" id="overview">
-<h2>LHI’s active work at a glance</h2>
-<p class="sub">Every project running now: where it is, who runs it and what it does. Click a project to read more.</p>
+<p class="lead"><span>Active projects of LHI and its partners: where each one is, who runs it and what kind of work it does. Click a project to read more.</span></p>
 <details class="howto">
 <summary>New here? How to read this dashboard</summary>
 <div class="howto-grid">
@@ -455,7 +502,7 @@ dialog .ptop{padding-right:2.4rem}
 <div><b>People and households</b><p>Counted per distribution or report, so someone helped twice is counted twice.</p></div>
 <div><b>Outcomes</b><p>What changed, where it is measured: livestock households surveyed about a year apart, and surveys of MHPSS participants.</p></div>
 </div>
-<p class="howto-tabs"><b>Where to go next.</b> <i>Impact</i> answers three questions, each on its own page: what was delivered, who was reached, and what changed. Pick a sector there to see that sector alone. <i>Grants</i> shows which grants are running or ending, monitoring trips, and reports received. Open any project to read about it; the buttons at the bottom lead to its figures.</p>
+<p class="howto-tabs"><b>Where to go next.</b> <i>Results</i> has three pages: <i>Outputs</i> (what was delivered), <i>Reach</i> (who was reached) and <i>Outcomes</i> (what changed). On Outputs you can pick a sector to see it alone. <i>Grants</i> shows which grants are running or ending, monitoring trips, and reports received. Open any project to read about it; the buttons at the bottom lead to its figures.</p>
 </details>
 <div class="tiles" id="ov-tiles" data-source="portfolio_now"></div>
 <div class="grid" style="margin-top: var(--cds-gap-lg)">
@@ -463,19 +510,24 @@ dialog .ptop{padding-right:2.4rem}
 <div class="card"><h3>What kind of work</h3><p class="note">LHI’s sectors in its own words. Click one to see its projects.</p><div class="sectors dash-skeleton" id="ov-sectors" data-source="overview"></div></div>
 </div>
 <h2 id="ov-projects">The projects</h2>
-<div class="tools"><input type="search" id="q-ov" placeholder="Search by place, partner or kind of work…" aria-label="Search projects"><span id="ov-chips"></span><span class="count" id="c-ov"></span></div>
+<div class="tools"><span class="count" id="c-ov"></span></div>
 <div class="dash-skeleton" id="ov-cards" data-source="overview"></div>
 </section>
 <section class="page" id="delivered" hidden>
-<h2>Delivered</h2>
+<p class="lead"><span id="lead-delivered"></span></p>
 <p class="sub subonly" id="sd-delivered"></p>
-<p class="lead" id="lead-delivered"></p>
-<div class="tiles"><div class="tin" id="all-tiles" data-lazy-source="dist"></div><div class="tin" id="all-tiles2" data-lazy-source="monthly item_rows"></div><div class="tin secblock sectop" data-sec="inkind" id="ik-tiles" data-lazy-source="dist"></div><div class="tin secblock sectop" data-sec="livestock" id="lv-tiles" data-lazy-source="dist"></div><div class="tin secblock sectop" data-sec="health" id="h-tiles" data-lazy-source="monthly"></div><div class="tin secblock sectop" data-sec="integration" id="in-tiles" data-lazy-source="dist"></div></div>
+<div class="tiles"><div class="tin" id="all-tiles" data-lazy-source="dist"></div><div class="tin" id="all-tiles2" data-lazy-source="monthly item_rows"></div><div class="tin secblock sectop" data-sec="livestock" id="lv-tiles" data-lazy-source="dist"></div><div class="tin secblock sectop" data-sec="health" id="h-tiles" data-lazy-source="monthly"></div></div>
 <p class="facts-line"><span id="n-vs"></span><span id="all-todate"></span></p>
 <div class="pswrap" id="ps-delivered" hidden></div>
 <div class="grid" style="margin-top: var(--cds-gap-lg)">
 <div class="card wide"><h3>Where it went</h3><p class="note" id="n-map-all">Bubble size is value, color is sector. Click a bubble or a country to select it.</p>
 <div class="split"><div><div class="chart map dash-skeleton" id="map-all" data-lazy-source="dist"></div><div class="legend" id="lg-map-all"></div></div><div class="rank" id="rank-countries"></div></div></div>
+<div class="pair" id="by-pair">
+<div class="card wide" id="card-by"><h3 id="h-by">By response</h3><p class="note" id="n-by">Goods distributed, by month and in total</p>
+<div class="tools"><label id="l-by">Group by <select id="f-by" aria-label="Group by"><option value="response">Response</option><option value="sector">Sector</option><option value="species">Livestock type</option></select></label><label>Show <select id="f-secmetric" aria-label="Measure"><option value="value_usd">Aid delivered (USD)</option><option value="households">Households served</option><option value="distributions">Distributions</option><option value="people">People in those households</option><option value="items">Items handed out</option></select></label></div>
+<div class="split"><div><div class="chart dash-skeleton" id="chart-all-value" data-lazy-source="dist"></div><div class="legend" id="lg-all-value"></div></div><div class="rank" id="rank-sectors"></div></div></div>
+</div>
+<div class="card wide"><h3 id="h-all-dists">Distributions</h3><p class="note" id="n-all-dists">Planned and completed, newest first</p><div class="tbox short slim"><table id="t-all-dists" data-lazy-source="dist dist_recipient" data-row-key="dist_code"><thead><tr><th data-field="date">When</th><th data-field="code">Project</th><th data-field="item">What and to whom</th><th data-field="recipient">Recipients</th><th data-field="value_usd" class="num">Value</th></tr></thead><tbody></tbody></table></div></div>
 <div class="card wide">
 <h3>What was handed out</h3><p class="note">Categories and the highest-value items in the selection, at fair market value</p>
 <div class="tools"><label>Category <select id="f-cat" aria-label="Item category"><option value="">All categories</option></select></label><label>Source <select id="f-src" aria-label="Item source"><option value="">All sources</option></select></label></div>
@@ -484,27 +536,23 @@ dialog .ptop{padding-right:2.4rem}
 <div><p class="note sm">Items</p><div class="rank dash-skeleton" id="rank-all-items" data-lazy-source="item_rows"></div></div>
 </div>
 </div>
-<div class="card wide" id="card-by"><h3 id="h-by">By response</h3><p class="note">Goods distributed, by month and in total</p>
-<div class="tools"><label id="l-by">Group by <select id="f-by" aria-label="Group by"><option value="response">Response</option><option value="sector">Sector</option></select></label><label>Show <select id="f-secmetric" aria-label="Measure"><option value="value_usd">Aid delivered (USD)</option><option value="households">Households served</option><option value="distributions">Distributions</option></select></label></div>
-<div class="split"><div><div class="chart dash-skeleton" id="chart-all-value" data-lazy-source="dist"></div><div class="legend" id="lg-all-value"></div></div><div class="rank" id="rank-sectors"></div></div></div>
+<h3 class="group gh">Psychosocial support, volunteers and home visits</h3>
 <div class="pair keep">
-<div class="card"><h3>Year by year</h3><p class="note">Every year on record; the selected year is in full color. Click a year to select it.</p>
-<div class="tools"><label>Show <select id="f-metric" aria-label="Measure"><option value="value_usd">Aid delivered (USD)</option><option value="households">Households served</option><option value="people">People reached</option><option value="items">Items distributed</option><option value="animals">Animals distributed</option><option value="mhpss_part_hrs">MHPSS participant-hours</option><option value="volunteer_hrs">Volunteer hours</option></select></label></div>
-<div class="chart dash-skeleton" id="chart-years" data-lazy-source="dist"></div></div>
+<div class="card"><h3>MHPSS hours by project</h3><p class="note">Hours of activities held, or participant-hours (participants × hours). Click a project to open it.</p>
+<div class="tools"><label>Show <select id="f-mhmetric" aria-label="Measure"><option value="mhpss_act_hrs">Activity hours</option><option value="mhpss_part_hrs">Participant-hours</option></select></label></div>
+<div class="split"><div><div class="chart dash-skeleton" id="chart-mhpss" data-lazy-source="monthly"></div><div class="legend" id="lg-mhpss"></div></div><div class="rank dash-skeleton" id="rank-h-proj" data-lazy-source="monthly"></div></div></div>
 <div class="card"><h3>Volunteer hours</h3><p class="note" id="n-all-vol">By volunteer group and month</p><div class="chart dash-skeleton" id="chart-all-vol" data-lazy-source="monthly"></div><div class="legend" id="lg-all-vol"></div></div>
 </div>
+<div class="pair keep">
+<div class="card"><h3>Volunteer team in Serres</h3><p class="note">Volunteers per month, by group</p><div class="chart dash-skeleton" id="chart-team" data-lazy-source="monthly"></div><div class="legend" id="lg-team"></div></div>
+<div class="card"><h3>Home visit hours</h3><p class="note">Hours of family and maternal support visits, by project</p><div class="chart dash-skeleton" id="chart-all-visits" data-lazy-source="monthly"></div><div class="legend" id="lg-all-visits"></div>
 </div>
-<div class="secblock" data-sec="inkind">
-<h2 class="sech"></h2>
-<p class="facts-line" id="ik-facts" data-lazy-source="dist"></p><p class="sub defs" id="def-inkind" hidden></p>
-<div class="grid">
 </div>
 </div>
 <div class="secblock" data-sec="livestock">
 <h2 class="sech"></h2>
 <p class="facts-line" id="lv-facts" data-lazy-source="dist"></p><p class="sub defs" id="def-livestock" hidden></p>
 <div class="grid">
-<div class="card wide" id="card-lv-dists"><h3>Livestock distributions</h3><p class="note" id="n-lv-dists">Planned and completed, newest first</p><div class="tbox short"><table id="t-lv-dists" data-lazy-source="dist dist_recipient" data-row-key="dist_code"><thead><tr><th data-field="date">When</th><th data-field="code">Project</th><th data-field="item">Animals and households</th><th data-field="recipient">Recipients</th><th data-field="value_usd" class="num">Value</th></tr></thead><tbody></tbody></table></div></div>
 </div>
 <h3 class="group">Vocational training</h3>
 <div class="grid">
@@ -516,30 +564,11 @@ dialog .ptop{padding-right:2.4rem}
 <h2 class="sech"></h2>
 <p class="facts-line" id="h-facts" data-lazy-source="monthly"></p><p class="sub defs" id="def-health" hidden></p>
 <div class="grid">
-<div class="card wide"><h3>MHPSS hours by project</h3><p class="note">Hours of activities held, or participant-hours (participants × hours). Click a project to open it.</p>
-<div class="tools"><label>Show <select id="f-mhmetric" aria-label="Measure"><option value="mhpss_act_hrs">Activity hours</option><option value="mhpss_part_hrs">Participant-hours</option></select></label></div>
-<div class="split"><div><div class="chart dash-skeleton" id="chart-mhpss" data-lazy-source="monthly"></div><div class="legend" id="lg-mhpss"></div></div><div class="rank dash-skeleton" id="rank-h-proj" data-lazy-source="monthly"></div></div></div>
-</div>
-<h3 class="group">Medical care</h3>
-<div class="grid">
-<div class="card"><h3>Medical supplies delivered</h3><p class="note">The highest-value items distributed by the Health projects, at fair market value</p><div class="rank dash-skeleton" id="rank-h-supplies" data-lazy-source="item_rows"></div></div>
-</div>
-<h3 class="group">Volunteers</h3>
-<div class="grid">
+<div class="pair keep">
+<div class="stackcol">
 <div class="card"><h3>Volunteer hours</h3><p class="note">By volunteer group</p><div class="chart dash-skeleton" id="chart-vol" data-lazy-source="monthly"></div><div class="legend" id="lg-vol"></div></div>
-<div class="card"><h3>Volunteer team in Serres</h3><p class="note">Volunteers per month, by group</p><div class="chart dash-skeleton" id="chart-team" data-lazy-source="monthly"></div><div class="legend" id="lg-team"></div></div>
 </div>
 </div>
-<div class="secblock" data-sec="integration">
-<h2 class="sech"></h2>
-<p class="facts-line" id="in-facts" data-lazy-source="dist"></p><p class="sub defs" id="def-integration" hidden></p>
-<div class="grid">
-<div class="card wide"><h3>By project</h3><p class="note">Over time and in total. Click a project to open it.</p>
-<div class="tools"><label>Show <select id="f-inmetric" aria-label="Measure"><option value="households">Households served</option><option value="value_usd">Goods provided (USD)</option><option value="distributions">Distributions</option></select></label></div>
-<div class="split"><div><div class="chart dash-skeleton" id="chart-in-hh" data-lazy-source="dist"></div><div class="legend" id="lg-in-hh"></div></div><div class="rank dash-skeleton" id="rank-in-proj" data-lazy-source="dist"></div></div></div>
-<div class="card"><h3>What households received</h3><p class="note">The highest-value items, at fair market value</p><div class="rank dash-skeleton" id="rank-in-items" data-lazy-source="item_rows"></div></div>
-<div class="card"><h3>Home visits</h3><p class="note">Hours of family visits</p><div class="chart dash-skeleton" id="chart-in-visits" data-lazy-source="monthly"></div></div>
-<div class="card"><h3>People sheltered</h3><p class="note">Unique people sheltered per month, as the shelter reports them. A person who stays several months is counted in each.</p><div class="chart dash-skeleton" id="chart-shel" data-lazy-source="monthly"></div><div class="legend" id="lg-chart-shel"></div></div>
 </div>
 </div>
 <details class="more"><summary>Show the records</summary>
@@ -570,46 +599,32 @@ dialog .ptop{padding-right:2.4rem}
 </div></details>
 </section>
 <section class="page" id="reached" hidden>
-<h2>Reached</h2>
+<p class="lead"><span id="lead-reached"></span></p>
 <p class="sub subonly" id="sd-reached"></p>
-<p class="lead" id="lead-reached"></p>
 <div class="tiles" id="rc-tiles" data-lazy-source="dist monthly"></div>
 <p class="facts-line">Counted per distribution or report, so someone reached twice is counted twice.</p>
 <div class="pswrap" id="ps-reached" hidden></div>
 <div class="grid" style="margin-top: var(--cds-gap-lg)">
 <div class="card"><h3>Households served by country</h3><p class="note">Counted per distribution. Click a country to select it.</p><div class="rank dash-skeleton" id="rank-rc-countries" data-lazy-source="dist"></div></div>
 <div class="card"><h3>Households served over time</h3><p class="note">By sector</p><div class="chart dash-skeleton" id="chart-rc-time" data-lazy-source="dist"></div><div class="legend" id="lg-rc-time"></div></div>
-</div>
-<div class="secblock" data-sec="livestock">
-<h2 class="sech" data-all="Livestock households"></h2>
-<div class="grid">
-<div class="card wide"><h3>Who the households are</h3><p class="note" id="n-registry">Households in the Household Registry</p>
-<div class="trio"><div><p class="note sm">Head of household</p><div class="rank dash-skeleton" id="rank-reg-gender" data-lazy-source="registry_rows"></div></div>
-<div><p class="note sm">Legal status</p><div class="rank dash-skeleton" id="rank-reg-status" data-lazy-source="registry_rows"></div></div>
-<div><p class="note sm">Country of origin</p><div class="rank dash-skeleton" id="rank-reg-origin" data-lazy-source="registry_rows"></div></div></div></div>
-</div>
+<div class="card wide"><h3>Who the households are</h3><p class="note" id="n-registry">Households whose details are recorded</p>
+<div class="trio"><div><p class="note sm">Head of household · Household Registry</p><div class="rank dash-skeleton" id="rank-reg-gender" data-lazy-source="registry_rows"></div></div>
+<div><p class="note sm">Legal status · Household Registry</p><div class="rank dash-skeleton" id="rank-reg-status" data-lazy-source="registry_rows"></div></div>
+<div><p class="note sm">Country of origin · registry and US client households</p><div class="rank dash-skeleton" id="rank-reg-origin" data-lazy-source="registry_rows clients"></div></div></div></div>
 </div>
 <div class="secblock" data-sec="health">
-<h2 class="sech" data-all="Participants and patients"></h2>
-<div class="grid">
+<h2 class="sech" data-all="Participants, patients and people sheltered"></h2>
+<div class="grid two">
 <div class="card"><h3>People in MHPSS activities</h3><p class="note">Unique participants per month, by project. A person who comes in several months is counted in each.</p><div class="chart dash-skeleton" id="chart-rc-mh" data-lazy-source="monthly"></div><div class="legend" id="lg-rc-mh"></div></div>
 <div class="card"><h3>Patients treated</h3><p class="note">Children and adults, as partners report them each month</p><div class="chart dash-skeleton" id="chart-med" data-lazy-source="monthly"></div><div class="legend" id="lg-med"></div></div>
 <div class="card" data-only="MHPSS"><h3>Camp population and participation in Serres</h3><p class="note">Camp residents, all camps served, and unique PSS participants per month</p><div class="chart dash-skeleton" id="chart-camp" data-lazy-source="camp"></div><div class="legend" id="lg-camp"></div></div>
-</div>
-</div>
-<div class="secblock" data-sec="integration">
-<h2 class="sech" data-all="Families settled and client households"></h2>
-<div class="grid">
-<div class="card"><h3>Where families settled</h3><p class="note">Families with a home set-up, by place</p><div class="rank dash-skeleton" id="rank-in-places" data-lazy-source="dist"></div></div>
 <div class="card"><h3>People sheltered</h3><p class="note">Unique people sheltered per month, as the shelter reports them. A person who stays several months is counted in each.</p><div class="chart dash-skeleton" id="chart-shel-r" data-lazy-source="monthly"></div><div class="legend" id="lg-chart-shel-r"></div></div>
-<div class="card" data-only="Integration"><h3>Where client households come from</h3><p class="note" id="n-clients">Households registered as clients in the United States; all years</p><div class="rank dash-skeleton" id="rank-clients" data-lazy-source="clients"></div></div>
 </div>
 </div>
 </section>
 <section class="page" id="changed" hidden>
-<h2>Changed</h2>
+<p class="lead"><span id="lead-changed"></span></p>
 <p class="sub subonly" id="sd-changed"></p>
-<p class="lead" id="lead-changed"></p>
 <p class="facts-line" id="chg-scope">Outcomes are measured for livestock households and MHPSS participants so far. The other sectors report what was delivered and who was reached.</p>
 <p class="empty" id="chg-none" hidden></p>
 <div class="pswrap" id="ps-changed" hidden></div>
@@ -634,8 +649,6 @@ dialog .ptop{padding-right:2.4rem}
 </div>
 </section>
 <section class="page" id="portfolio" hidden>
-<h2>Grants</h2>
-<p class="lead" id="lead-grants"></p>
 <div class="tiles" id="g-tiles" data-lazy-source="grant_rows"></div>
 <p class="facts-line" id="n-yc"></p>
 <div class="grid">
@@ -653,6 +666,8 @@ dialog .ptop{padding-right:2.4rem}
 </div>
 <details class="more"><summary>Show the records</summary>
 <div class="grid">
+<div class="card wide" id="card-reports"><h3>Recent reports</h3><p class="note">Every report as partners wrote it, newest first. Click one to open it.</p>
+<div class="tools"><input type="search" id="q-narr" placeholder="Search by project, month or words in the text…" aria-label="Search reports"><span class="count" id="c-narr"></span></div><div class="replist scroll dash-skeleton" id="narr-list" data-lazy-source="narratives"></div></div>
 <div class="card wide"><h3>All active projects</h3><p class="note">Click a column to sort</p>
 <div class="tools"><input type="search" id="q-projects" placeholder="Search projects…" aria-label="Search projects"><span class="count" id="n-projects"></span></div><div class="tbox"><table id="t-projects" data-lazy-source="active_projects" data-row-key="code">
 <thead><tr>
@@ -670,11 +685,6 @@ dialog .ptop{padding-right:2.4rem}
 </tr></thead><tbody></tbody></table></div></div>
 <div class="card wide"><h3>All grants</h3><p class="note">Newest first</p>
 <div class="tools"><input type="search" id="q-grants" placeholder="Search grants…" aria-label="Search grants"><span class="count" id="c-grants"></span></div><div class="tbox"><table id="t-grants" data-lazy-source="grant_rows" data-row-key="grant_code"><thead><tr><th data-field="code">Project</th><th data-field="partner">Partner</th><th data-field="country" class="hide-narrow">Country</th><th data-field="sector" class="hide-narrow">Sector</th><th data-field="start">Start</th><th data-field="end">End</th><th data-field="running">Status</th><th data-field="budget" class="num">Budget</th><th data-field="description" class="hide-narrow">Description</th></tr></thead><tbody></tbody></table></div></div>
-<div class="card wide"><h3>Recent reports</h3><p class="note">Last 60 days</p>
-<div class="tools"><input type="search" id="q-reports" placeholder="Search reports…" aria-label="Search reports"><span class="count" id="n-reports"></span></div><div class="tbox"><table id="t-reports" data-lazy-source="recent_reports" data-row-key="key">
-<thead><tr><th data-field="submitted">Submitted</th><th data-field="code">Project</th><th data-field="type">Type</th><th data-field="month">Report month</th></tr></thead><tbody></tbody></table></div></div>
-<div class="card wide"><h3>Reports in full</h3><p class="note">As partners wrote them, newest first. Click one to open it.</p>
-<div class="tools"><input type="search" id="q-narr" placeholder="Search by project, month or words in the text…" aria-label="Search reports"><span class="count" id="c-narr"></span></div><div class="replist dash-skeleton" id="narr-list" data-lazy-source="narratives"></div></div>
 </div></details>
 <details class="more"><summary>How this is counted</summary>
 <p>A month counts as reported when a Progress or Final report exists for it. A grant is running when its project is marked Active and the grant has started; one that has not started yet is upcoming, and one past its end date still counts as running until the project is marked Inactive. Months without an active grant are left blank; not every grant reports monthly, so a gray dot is not necessarily a gap. The filters narrow everything on this page except the records, using each project’s own country. The calendar shows six months back and at least a year ahead; budgets are in US dollars. Monitoring status is from the latest visit; visits in the same country on overlapping or adjacent days form one trip. A grant or project counts for a year when it was running on at least one day of it; one still marked Active counts up to today.</p></details>
@@ -981,12 +991,11 @@ table('t-projects', [
 { field: 'code', cls: 'code' }, { field: 'partner' }, { field: 'country' }, { field: 'sector', hideNarrow: true }, { field: 'type', hideNarrow: true }, { field: 'tier', num: true, hideNarrow: true },
 { field: 'start', fmt: fmtDate, hideNarrow: true }, { field: 'end', fmt: fmtDate }, { field: 'budget', num: true, bar: true, fmt: (v) => v ? fmtMoney(v) : '–' }, { field: 'latest_report', fmt: fmtDate }, { field: 'flags', render: (r) => flagEl(r.flags) },
 ], { search: 'q-projects', count: 'n-projects', key: 'code', noun: 'projects' });
-table('t-reports', [{ field: 'submitted', fmt: fmtDate }, { field: 'code', cls: 'code' }, { field: 'type' }, { field: 'month', fmt: fmtMonth }], { search: 'q-reports', count: 'n-reports', key: 'key', noun: 'reports' });
 const aggCols = (first, cls) => [{ field: first, cls: cls || '' }, { field: 'distributions', num: true, fmt: fmtInt }, { field: 'households', num: true, fmt: fmtInt }, { field: 'value_usd', num: true, bar: true, fmt: fmtMoney }];
 table('t-ik-country', aggCols('country'), { key: 'country', onRow: (r) => setCountry(r.country) });
 table('t-ik-partner', aggCols('partner'), { key: 'partner', onRow: (r) => { S.org = S.org === r.partner ? '' : r.partner; draw(); } });
 table('t-ik-dists', [{ field: 'date', fmt: fmtDate }, { field: 'dist_code', cls: 'code' }, { field: 'code', hideNarrow: true }, { field: 'country' }, { field: 'location', hideNarrow: true }, { field: 'item', render: (r) => [document.createTextNode(whatOf(r))] }, { field: 'households', num: true, fmt: fmtInt }, { field: 'people', num: true, fmt: fmtInt }, { field: 'items', num: true, fmt: fmtInt }, { field: 'weight_kg', num: true, hideNarrow: true, fmt: (v) => fmtInt(Math.round(v)) }, { field: 'value_usd', num: true, fmt: fmtMoney }], { search: 'q-ik-dists', count: 'c-ik-dists', key: 'dist_code', noun: 'shown' });
-table('t-lv-dists', [{ field: 'date', render: (r) => [whenCell(r.date)] }, { field: 'code' }, { field: 'item', render: (r) => { const el = document.createElement('span'); el.className = 'pc'; el.innerHTML = '<span><b>' + esc(r.item || 'Animals') + '</b><small>' + [r.items ? fmtInt(r.items) + ' animals' : '', r.households ? fmtInt(r.households) + ' households' : ''].filter(Boolean).join(' · ') + '</small></span>'; return [el]; } }, { field: 'recipient', render: (r) => { const out = []; if (r.planned) out.push(flagCell('Planned', 'warn')[0]); if (r.recipient) out.push(flagCell(r.recipient, r.recipient === 'Primary' ? 'fill' : 'quiet')[0]); return out; } }, { field: 'value_usd', num: true, fmt: (v) => (v ? fmtMoney(v) : '–') }], { key: 'dist_code', empty: 'No livestock distributions in this selection' });
+table('t-all-dists', [{ field: 'date', render: (r) => [whenCell(r.date)] }, { field: 'code' }, { field: 'item', render: (r) => { const el = document.createElement('span'); el.className = 'pc'; el.innerHTML = '<span><b>' + esc(r.item || '–') + '</b><small>' + [r.items ? fmtInt(r.items) + (r.kind === 'livestock' ? ' animals' : ' items') : '', r.households ? fmtInt(r.households) + ' households' : ''].filter(Boolean).join(' · ') + '</small></span>'; return [el]; } }, { field: 'recipient', render: (r) => { const out = []; if (r.planned) out.push(flagCell('Planned', 'warn')[0]); if (r.recipient) out.push(flagCell(r.recipient, r.recipient === 'Primary' ? 'fill' : 'quiet')[0]); return out; } }, { field: 'value_usd', num: true, fmt: (v) => (v ? fmtMoney(v) : '–') }], { key: 'dist_code', empty: 'No distributions in this selection' });
 table('t-h-projects', [{ field: 'code', cls: 'code' }, { field: 'country', hideNarrow: true }, { field: 'mhpss_act_hrs', num: true, fmt: (v) => v ? fmtInt(Math.round(v)) : '–' }, { field: 'mhpss_part_hrs', num: true, bar: true, fmt: (v) => v ? fmtInt(Math.round(v)) : '–' }, { field: 'med_treatments', num: true, fmt: (v) => v ? fmtInt(v) : '–' }, { field: 'volunteer_hrs', num: true, fmt: (v) => v ? fmtInt(Math.round(v)) : '–' }, { field: 'voc_training_hrs', num: true, hideNarrow: true, fmt: (v) => v ? fmtInt(Math.round(v)) : '–' }], { key: 'code', empty: 'No report figures in this selection' });
 table('t-grants', [{ field: 'code', cls: 'code' }, { field: 'partner' }, { field: 'country', hideNarrow: true }, { field: 'sector', hideNarrow: true }, { field: 'start', fmt: fmtDate }, { field: 'end', fmt: fmtDate }, { field: 'running', render: (r) => { const s = document.createElement('span'); s.className = 'flag ' + (r.over ? 'warn' : r.running === 'running' ? 'ok' : ''); s.textContent = grantLabel(r); return [s]; } }, { field: 'budget', num: true, bar: true, fmt: fmtMoney }, { field: 'description', hideNarrow: true, render: (r) => { const s = document.createElement('span'); s.className = 'clip'; s.title = r.description; s.textContent = r.description; return [s]; } }], { search: 'q-grants', count: 'c-grants', key: 'grant_code', noun: 'grants' });
 const PLABEL = { map: null };
@@ -998,9 +1007,9 @@ function projCell(code) { PL(code); const x = PLABEL.parts && PLABEL.parts.get(c
 el.innerHTML = '<i style="background:' + sectorColor(x.sector) + '"></i><span><b>' + esc(x.a) + '</b><small>' + esc(x.b) + '</small></span>'; return el; }
 function whenCell(date) { const el = document.createElement('span'); el.className = 'pc when'; if (!date) return el; const d = Math.round((Date.parse(date) - Date.parse(todayIso())) / 864e5); const rel = d === 0 ? 'today' : d > 0 ? 'in ' + d + (d === 1 ? ' day' : ' days') : -d + (d === -1 ? ' day ago' : ' days ago'); el.innerHTML = '<span><b>' + rel + '</b><small>' + esc(fmtDate(date)) + '</small></span>'; return el; }
 const grantLabel = (g) => (g.over ? 'running · past end date' : g.closed ? 'ended · project inactive' : g.running);
-const toTop = () => { const el = document.getElementById('top'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' }); window.scrollTo(0, 0); };
+const toTop = () => { let el = document.getElementById('top'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' }); while (el) { if (el.scrollTop) el.scrollTop = 0; el = el.parentElement; } window.scrollTo(0, 0); };
 const flagCell = (text, cls) => { const sp = document.createElement('span'); sp.className = 'flag ' + cls; sp.textContent = text; return [sp]; };
-const S = { page: 'overview', year: String(new Date().getUTCFullYear()), country: '', cat: '', src: '', status: 'Active', species: '', org: '', type: '', sector: '', by: 'response' };
+const S = { q: '', page: 'overview', year: String(new Date().getUTCFullYear()), country: '', cat: '', src: '', status: 'Active', species: '', org: '', type: '', sector: '', by: 'response' };
 function setCountry(c) { S.country = S.country === c ? '' : (c || ''); $('f-country').value = S.country; draw(); }
 function setYear(y) { S.year = S.year === String(y) ? '' : String(y); $('f-year').value = S.year; if ($('f-year').value !== S.year) S.year = $('f-year').value; draw(); }
 const todayIso = () => new Date().toISOString().slice(0, 10);
@@ -1018,11 +1027,12 @@ const SECTOR_OF = { map: null };
 function sectorOf(code) { if (!SECTOR_OF.map) { const pp = rowsOf('project_points'); if (!pp) return ''; SECTOR_OF.map = new Map(pp.map((p) => [p.code, p.sector])); } return SECTOR_OF.map.get(code) || ''; }
 let SCOPE = null;
 const SEC7 = ['Basic Needs', 'Livelihoods', 'Education', 'MHPSS', 'Health', 'Integration', 'Shelter'];
-const PAL = { resp: ['#2F6690', '#D1495B', '#66A182', '#EDAE49', '#8E6C8A', '#00798C', '#B5651D', '#5E6472'], cat: ['#5B8E7D', '#F4A259', '#8CB369', '#BC4B51', '#5C6B9C', '#C9A227', '#9A8C98', '#4A7C9B'], species: { Goats: '#8C5E34', Chickens: '#E0A526', Sheep: '#6FA3B8', Pigs: '#D98C9A' } };
-const speciesColor = (n) => PAL.species[n] || 'var(--cds-chart-muted)';
+const PAL = { resp: dash.colors, cat: dash.colors };
+const speciesColor = (n) => { const i = SPECIES.indexOf(n); return i < 0 ? 'var(--cds-chart-muted)' : dash.colors[i % dash.colors.length]; };
 const off = (el) => { const p = el && el.closest ? el.closest('.page, .stash') : null; return !!(p && p.hidden); };
 const inScope = (code) => { const set = SCOPE; return !set || set.includes(sectorOf(code)); };
-const inCountry = (r) => (!S.country || r.country === S.country) && (r.code === undefined || (inScope(r.code) && (!S.org || orgOf(r.code) === S.org) && (!S.type || typeOf(r.code) === S.type)));
+const QH = { src: null, map: new Map() }; const qOk = (code, alt) => { const q = S.q.toLowerCase(); if (!q) return true; const P = rowsOf('overview'); if (P && QH.src !== P) { QH.src = P; QH.map = new Map(P.map((p) => [p.code, [p.place, p.country, p.partner, p.kind, p.type, p.sector, p.code, p.description].join(' ').toLowerCase()])); } return (QH.map.get(code) || String(code || alt || '').toLowerCase()).includes(q); };
+const inCountry = (r) => qOk(r.code, r.country) && (!S.country || r.country === S.country) && (r.code === undefined || (inScope(r.code) && (!S.org || orgOf(r.code) === S.org) && (!S.type || typeOf(r.code) === S.type)));
 const inYear = (r) => !S.year || r.year === S.year;
 const groupSum = (rows, key, fields) => { const m = new Map(); rows.forEach((r) => { const k = r[key]; if (!m.has(k)) { const o = { [key]: k, distributions: 0 }; fields.forEach((f) => { o[f] = 0; }); m.set(k, o); } const o = m.get(k); o.distributions += 1; fields.forEach((f) => { o[f] += Number(r[f]) || 0; }); }); return [...m.values()]; };
 const buckets = (rows) => { if (S.year) { const t = todayIso(); const last = S.year === t.slice(0, 4) ? Number(t.slice(5, 7)) : 12; return d3.range(1, last + 1).map((m) => S.year + '-' + String(m).padStart(2, '0')); } const ys = [...new Set(rows.map((r) => r.year).filter(Boolean))].sort(); return ys; };
@@ -1079,7 +1089,7 @@ const decodeLine = (t) => { const out = []; let x = 0; let y = 0; let i = 0; con
 const WORLD = { land: { type: 'MultiPolygon', coordinates: LHI_WORLD.land.split('!').map((poly) => poly.split('.').map(decodeLine)) }, borders: { type: 'MultiLineString', coordinates: LHI_WORLD.borders.split('.').map(decodeLine) } };
 function worldMap(el, pts, o) {
 if (off(el)) return;
-const w = el.clientWidth || 600; const h = Math.round(Math.min(420, Math.max(240, w * (o.world ? 0.6 : 0.5)))); el.style.minHeight = h + 'px';
+const w = el.clientWidth || 600; const h = o.h > 0 ? o.h : Math.round(Math.min(420, Math.max(240, w * (o.world ? 0.6 : 0.5)))); el.style.minHeight = h + 'px';
 const svg = d3.create('svg').attr('width', '100%').attr('viewBox', [0, 0, w, h]).style('cursor', 'grab').style('touch-action', 'none');
 const good = pts.filter((p) => p.lat != null && p.lon != null && p.value > 0);
 const frame = (lon0, lat0, lon1, lat1) => ({ type: 'MultiPoint', coordinates: [[lon0, lat0], [lon1, lat1], [lon0, lat1], [lon1, lat0], [(lon0 + lon1) / 2, lat0], [(lon0 + lon1) / 2, lat1]] });
@@ -1138,29 +1148,32 @@ if (D0 && M0) {
 const tm = todayIso().slice(0, 7); const D = D0.filter((r) => !r.planned && inCountry(r)); const Dy = D.filter(inYear); const M = M0.filter((r) => inCountry(r) && r.month <= tm); const My = M.filter(inYear);
 const P = periods(); const vs = vsText(P); const Dp = P ? D.filter((r) => r.date >= P.ps && r.date <= P.pe) : null; const Dc = P ? Dy.filter((r) => r.date <= P.ce) : Dy; const Mp = P ? M.filter((r) => r.month >= P.ps.slice(0, 7) && r.month <= P.pe.slice(0, 7)) : null;
 const cur = metrics(Dc, My, null); const full = metrics(Dy, My, null); const prev = P ? metrics(Dp, Mp, null) : null; const dl = (k) => (prev ? { cur: cur[k], prev: prev[k], vs } : {});
-ready(['all-tiles', 'map-all', 'chart-all-value', 'chart-years']);
+ready(['all-tiles', 'map-all', 'chart-all-value']);
 tiles('all-tiles', [{ ...dl('value'), label: 'Aid delivered', value: usd(full.value), note: fmtInt(full.dists) + (full.dists === 1 ? ' distribution' : ' distributions') + ' in ' + ((n) => n + (n === 1 ? ' country' : ' countries'))(new Set(Dy.map((r) => r.country).filter(Boolean)).size) + ', at fair market value' }]);
 const active = (rowsOf('overview') || []).filter((p) => p.active); const of = (rows, set) => rows.filter((r) => set.includes(sectorOf(r.code))); const Iy = I0 ? I0.filter((r) => r.species && inCountry(r) && inYear(r)) : null; const mchip = (f) => (P ? { cur: sum(My, f), prev: sum(Mp, f), vs } : {});
-ready(['all-tiles2']); tiles('all-tiles2', [{ label: 'Animals distributed', value: Iy ? big(sum(Iy, 'items')) : '–', note: 'goats, sheep, chickens, pigs' }, { ...mchip('mhpss_part_hrs'), label: 'MHPSS participant-hours', value: big(sum(My, 'mhpss_part_hrs')), note: 'participants × hours' }, { ...mchip('med_treatments'), label: 'Medical treatments', value: big(sum(My, 'med_treatments')), note: 'as partners report them' }, { ...mchip('volunteer_hrs'), label: 'Volunteer hours', value: big(sum(My, 'volunteer_hrs')), note: 'international, community and US' }]);
+const RT = rowsOf('recipient_types'); const rt = new Map((RT || []).map((r) => [r.dist_code, r.recipient])); const Dl = Dy.filter((r) => r.kind === 'livestock'); const hhL = sum(Dl, 'households'); const secHH = sum(Dl.filter((r) => rt.get(r.dist_code) === 'Secondary'), 'households'); const trained = ((v) => { My.forEach((r) => { if (r.voc_people_cum > 0) v.set(r.code, Math.max(v.get(r.code) || 0, r.voc_people_cum)); }); return d3.sum(v.values()); })(new Map());
+ready(['all-tiles2']); tiles('all-tiles2', [{ label: 'Homes set up', value: full.homes > 0 ? fmtInt(full.homes) : '0', note: fmtInt(full.res_families || 0) + ' families resettled' }, { label: 'Animals distributed', value: Iy ? big(sum(Iy, 'items')) : '–', note: hhL ? 'to ' + fmtInt(hhL) + ' households' + (secHH ? ', ' + fmtInt(secHH) + ' of them secondary recipients' : '') : 'goats, sheep, chickens, pigs' }, { ...mchip('voc_training_hrs'), label: 'Hours of training', value: big(sum(My, 'voc_training_hrs')), note: fmtInt(trained) + (trained === 1 ? ' person trained' : ' people trained') }, { ...mchip('mhpss_part_hrs'), label: 'MHPSS participant-hours', value: big(sum(My, 'mhpss_part_hrs')), note: 'participants × hours' }, { ...mchip('med_treatments'), label: 'Medical treatments', value: big(sum(My, 'med_treatments')), note: 'as partners report them' }, { ...mchip('volunteer_hrs'), label: 'Volunteer hours', value: big(sum(My, 'volunteer_hrs')), note: 'international, community and US' }]);
 { const nC = new Set(Dy.map((r) => r.country).filter(Boolean)).size; const an = Iy ? sum(Iy, 'items') : 0; const mh = sum(My, 'mhpss_part_hrs'); const md = sum(My, 'med_treatments'); const parts = []; if (full.value > 0) parts.push('<b>' + usd(full.value) + '</b> of goods in ' + fmtInt(full.dists) + (full.dists === 1 ? ' distribution' : ' distributions') + ' across ' + nC + (nC === 1 ? ' country' : ' countries')); if (an > 0) parts.push('<b>' + big(an) + '</b> animals'); if (mh > 0) parts.push('<b>' + big(mh) + '</b> participant-hours of psychosocial support'); if (md > 0) parts.push('<b>' + big(md) + '</b> medical treatments');
-$('lead-delivered').innerHTML = parts.length ? leadWhen() + ' delivered ' + (parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0]) + '.' : 'Nothing is recorded as delivered in this selection.'; }
+$('lead-delivered').innerHTML = parts.length ? leadWhen('Delivered') + (parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0]) + '.' : 'Nothing is recorded as delivered in this selection.'; }
 const first = D.reduce((m, r) => (!m || r.year < m ? r.year : m), ''); const td = $('all-todate'); td.replaceChildren(); if (S.year) { const b = document.createElement('button'); b.className = 'linkish'; b.type = 'button'; b.textContent = 'See LHI to date: all years' + (first ? ' since ' + first : ''); b.addEventListener('click', () => { S.year = ''; $('f-year').value = ''; draw(); }); td.append(b); } else td.textContent = 'LHI to date: every year' + (first ? ' since ' + first : '') + '.';
 const SPEC = { inkind: (d, m) => [['Aid delivered', sum(d, 'value_usd'), usd], ['Households served', sum(d, 'households'), big], ['Distributions', d.length, big]],
 livestock: (d, m, it) => [['Animals distributed', it ? sum(it, 'items') : null, big], ['Households receiving animals', sum(d.filter((r) => r.kind === 'livestock'), 'households'), big], ['Hours of training', sum(m, 'voc_training_hrs'), big]],
 health: (d, m) => [['MHPSS participant-hours', sum(m, 'mhpss_part_hrs'), big], ['Patients treated', sum(m, 'med_children') + sum(m, 'med_adults'), big], ['Volunteer hours', sum(m, 'volunteer_hrs'), big]],
 integration: (d, m) => [['Families resettled', sum(d.filter((r) => r.kind === 'housing'), 'households'), big], ['Family visit hours', sum(m, 'visit_hrs'), big], ['Households served', sum(d, 'households'), big]] };
-const sectorNames = SEC.map((x) => x.sector_name).sort(); const sm = $('f-secmetric').value; const withSector = (r) => ({ ...r, sector: sectorOf(r.code) || 'Other', b: bucketOf(r), distributions: 1 }); const T = Dy.map(withSector); const dom = buckets([...D, ...M]); const smFmt = sm === 'value_usd' ? fmtMoney : fmtInt;
+const sectorNames = SEC.map((x) => x.sector_name).sort(); const sm = $('f-secmetric').value; const withSector = (r) => ({ ...r, sector: sectorOf(r.code) || 'Other', b: bucketOf(r), distributions: 1 }); const T = Dy.map(withSector); const dom = buckets([...D, ...M]); const smFmt = sm === 'value_usd' ? fmtMoney : fmtInt; $('n-by').textContent = 'Goods distributed, ' + (S.year ? 'by month' : 'by year') + ' and in total';
 const goTo = (name) => { show(name); };
-{ const sec = secNow(); const by = sec === 'Livelihoods' ? 'species' : S.by; $('f-by').value = S.by; $('l-by').style.display = by === 'species' ? 'none' : ''; $('h-by').textContent = by === 'species' ? 'By livestock type' : by === 'sector' ? 'By sector' : 'By response';
+{ const sec = secNow(); const by = /livestock/i.test(S.type) ? 'species' : S.by; $('f-by').value = by; $('h-by').textContent = by === 'species' ? 'By livestock type' : by === 'sector' ? 'By sector' : 'By response';
 const Tb = (by === 'species' ? T.filter((r) => r.kind === 'livestock') : T).map((r) => (r[by] ? r : { ...r, [by]: by === 'response' ? '(no response)' : 'Other' })); const ranked = d3.rollups(Tb, (v) => sum(v, sm), (r) => r[by]).filter((d) => d[1] > 0).sort((a, b) => b[1] - a[1]); const top = ranked.slice(0, 7).map((d) => d[0]);
 const colorOf = (n) => (by === 'sector' ? sectorColor(n) : by === 'species' ? speciesColor(n) : top.includes(n) ? PAL.resp[top.indexOf(n) % PAL.resp.length] : 'var(--cds-chart-muted)');
 stacked($('chart-all-value'), Tb.map((r) => (top.includes(r[by]) ? r : { ...r, [by]: 'Other' })), { x: 'b', series: by, value: sm, domain: dom, fmt: smFmt, top: 8, legend: 'lg-all-value', color: colorOf, onSeries: by === 'sector' ? goTo : null, onPick: S.year ? null : setYear });
 rankList('rank-sectors', ranked.slice(0, 8).map(([label, value]) => ({ label, value, color: colorOf(label), go: by === 'sector' && tabOfSector(label) ? () => goTo(label) : null })), sm === 'value_usd' ? usd : big, ranked.length > 8 ? '+ ' + (ranked.length - 8) + ' more' : '', d3.sum(ranked, (d) => d[1]));
-const mapBy = sec === 'Basic Needs' ? 'response' : sec === 'Livelihoods' ? 'species' : 'sector'; const mapRows = mapBy === 'species' ? T.filter((r) => r.kind === 'livestock') : T; const mtop = mapBy === 'response' ? d3.rollups(mapRows, (v) => sum(v, 'value_usd'), (r) => r.response || '(no response)').sort((a, b) => b[1] - a[1]).slice(0, 7).map((d) => d[0]) : null;
+const mapBy = by === 'species' ? 'species' : 'sector'; const mapRows = mapBy === 'species' ? T.filter((r) => r.kind === 'livestock') : T; const mtop = mapBy === 'response' ? d3.rollups(mapRows, (v) => sum(v, 'value_usd'), (r) => r.response || '(no response)').sort((a, b) => b[1] - a[1]).slice(0, 7).map((d) => d[0]) : null;
 worldMap($('map-all'), byPlace(mapBy === 'response' ? mapRows.map((r) => (r.response ? r : { ...r, response: '(no response)' })) : mapRows, 'value_usd', mapBy, mtop), mapBy === 'sector' ? { fmt: fmtMoney, legend: 'lg-map-all', groups: sectorNames } : mapBy === 'species' ? { fmt: fmtMoney, legend: 'lg-map-all', groups: SPECIES, color: speciesColor } : { fmt: fmtMoney, legend: 'lg-map-all', groups: [...mtop, 'Other'], colors: PAL.resp });
+{ const live = by === 'species'; const pl = D0.filter((r) => r.planned && inCountry(r) && (!live || r.kind === 'livestock')).sort((a, b) => a.date.localeCompare(b.date)); const done = (live ? Dl : Dy).slice().sort((a, b) => b.date.localeCompare(a.date)); tables['t-all-dists'].set([...pl, ...done.slice(0, 300)].map((r) => ({ ...r, recipient: rt.get(r.dist_code) || '' }))); $('h-all-dists').textContent = live ? 'Livestock distributions' : 'Distributions'; $('n-all-dists').textContent = (pl.length ? pl.length + ' planned, ' : '') + fmtInt(done.length) + ' completed' + (S.year ? ' in ' + S.year : '') + ', newest first' + (done.length > 300 ? ' · the latest 300 shown' : ''); }
 $('n-map-all').textContent = 'Bubble size is value, color is ' + (mapBy === 'species' ? 'livestock type' : mapBy) + '. Click a bubble or a country to select it.';
 const TVo = My.filter((r) => r.volunteer_hrs > 0).map((r) => ({ ...r, b: bucketOf(r), vol_type: r.vol_type || 'Other programs' })); ready(['chart-all-vol']);
 if (TVo.length) stacked($('chart-all-vol'), TVo, { x: 'b', series: 'vol_type', value: 'volunteer_hrs', domain: dom, fmt: (v) => fmtInt(Math.round(v)), top: 6, legend: 'lg-all-vol', onPick: S.year ? null : setYear }); else { $('chart-all-vol').replaceChildren(Object.assign(document.createElement('div'), { className: 'empty', textContent: 'No volunteer hours reported in this selection' })); $('lg-all-vol').replaceChildren(); }
+{ const TVi = My.filter((r) => r.visit_hrs > 0).map((r) => ({ ...r, b: bucketOf(r), proj: PL(r.code) })); ready(['chart-all-visits']); if (TVi.length) stacked($('chart-all-visits'), TVi, { x: 'b', series: 'proj', value: 'visit_hrs', domain: dom, fmt: (v) => fmtInt(Math.round(v)), top: 5, legend: 'lg-all-visits', onPick: S.year ? null : setYear }); else { $('chart-all-visits').replaceChildren(Object.assign(document.createElement('div'), { className: 'empty', textContent: 'No home visits reported in this selection' })); $('lg-all-visits').replaceChildren(); } }
 $('n-all-vol').textContent = TVo.length ? big(sum(TVo, 'volunteer_hrs')) + ' hours in ' + ((n) => n + (n === 1 ? ' project' : ' projects'))(new Set(TVo.map((r) => r.code)).size) + ', by volunteer group' : 'By volunteer group and month'; }
 
 const byC = groupSum(Dy, 'country', ['value_usd']).filter((r) => r.country && r.value_usd > 0).sort((a, b) => b.value_usd - a.value_usd);
@@ -1169,36 +1182,34 @@ tables['t-ik-country'].set(groupSum(Dy, 'country', ['households', 'value_usd']).
 tables['t-ik-partner'].set(groupSum(Dy.map((r) => ({ ...r, partner: orgOf(r.code) })), 'partner', ['households', 'value_usd']).sort((a, b) => b.value_usd - a.value_usd));
 const list = Dy.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 500); tables['t-ik-dists'].set(list);
 $('n-ik-dists').textContent = 'Newest first' + (Dy.length > 500 ? ' · the latest 500 of ' + fmtInt(Dy.length) + ' in this selection' : '');
-const metric = $('f-metric').value; const t = todayIso(); const years = [...new Set(D.map((r) => r.year).filter(Boolean))].sort();
-const ySrc = metric === 'animals' ? (I0 || []).filter((r) => r.species && inCountry(r)).map((r) => ({ year: r.year, v: r.items })) : metric === 'mhpss_part_hrs' || metric === 'volunteer_hrs' ? M.map((r) => ({ year: r.year, v: r[metric] })) : D.map((r) => ({ year: r.year, v: r[metric] }));
-stacked($('chart-years'), ySrc.map((r) => ({ ...r, s: 'Total' })), { x: 'year', series: 's', value: 'v', domain: [...new Set([...years, ...M.map((r) => r.year)])].sort(), fmt: metric === 'value_usd' ? fmtMoney : (v) => fmtInt(Math.round(v)), top: 1, focus: S.year, labels: true, short: metric === 'value_usd' ? usd : big, onPick: setYear });
+const t = todayIso(); const years = [...new Set(D.map((r) => r.year).filter(Boolean))].sort();
 const cy = t.slice(0, 4); const focus = S.year || cy; const ys = years.filter((y) => Number(y) >= Number(focus) - 3 && Number(y) <= Number(focus)); const mon = d3.range(1, 13).map((m) => String(m).padStart(2, '0'));
-} else skeleton(['all-tiles', 'map-all', 'chart-all-value', 'chart-years'], errOf(['dist', 'monthly']));
+} else skeleton(['all-tiles', 'map-all', 'chart-all-value'], errOf(['dist', 'monthly']));
 if (I0) {
 const cats = [...new Set(I0.map((r) => r.category))].sort(); const srcs = [...new Set(I0.map((r) => r.source))].sort();
 fillSelect('f-cat', cats, 'All categories', S.cat); fillSelect('f-src', srcs, 'All sources', S.src);
 const I = I0.filter((r) => inCountry(r) && (!S.cat || r.category === S.cat) && (!S.src || r.source === S.src)); ready(['rank-all-items']);
 const top = groupSum(I.filter(inYear), 'item', ['value_usd']).filter((r) => r.value_usd > 0).sort((a, b) => b.value_usd - a.value_usd);
-{ const ck = S.cat ? 'source' : 'category'; const cats = groupSum(I.filter(inYear), ck, ['value_usd']).filter((r) => r.value_usd > 0).sort((a, b) => b.value_usd - a.value_usd); $('n-all-cats').textContent = S.cat ? 'Sources of ' + S.cat : 'Categories'; ready(['rank-all-cats']); rankList('rank-all-cats', cats.slice(0, 7).map((r) => ({ label: r[ck] || 'Not recorded', value: r.value_usd, color: PAL.cat[cats.indexOf(r) % PAL.cat.length] })), usd, cats.length > 7 ? '+ ' + (cats.length - 7) + ' more' : '', sum(cats, 'value_usd')); }
+{ const ck = S.cat ? 'source' : 'category'; const cats = groupSum(I.filter(inYear), ck, ['value_usd']).filter((r) => r.value_usd > 0).sort((a, b) => b.value_usd - a.value_usd); $('n-all-cats').textContent = S.cat ? 'Sources of ' + S.cat : 'Categories'; ready(['rank-all-cats']); rankList('rank-all-cats', cats.slice(0, 7).map((r) => ({ label: r[ck] || 'Not recorded', value: r.value_usd })), usd, cats.length > 7 ? '+ ' + (cats.length - 7) + ' more' : '', sum(cats, 'value_usd')); }
 rankList('rank-all-items', top.slice(0, 7).map((r) => ({ label: r.item, value: r.value_usd })), usd, top.length > 7 ? '+ ' + fmtInt(top.length - 7) + ' more items, in the records below' : '', sum(top, 'value_usd'));
 } else skeleton(['rank-all-cats', 'rank-all-items'], errOf(['item_rows']));
 }
-const SEC_ON = { delivered: ['Basic Needs', 'Livelihoods', 'MHPSS', 'Integration', 'Shelter'], reached: ['Basic Needs', 'Livelihoods', 'Health', 'Integration', 'Shelter'], changed: ['Livelihoods', 'MHPSS'] };
+const SEC_ON = { delivered: [], reached: [], changed: [] };
 const secNow = () => ((SEC_ON[S.page] || []).includes(S.sector) ? S.sector : '');
-const leadWhen = () => (S.year ? 'In ' + S.year + ', ' : 'Across all years, ') + (secNow() ? esc(secNow()) + ' projects' : 'LHI and its partners') + (S.country ? ' in ' + esc(S.country) : '');
+const leadWhen = (w) => w + (S.year ? ' in ' + S.year : ' across all years') + ' by ' + (secNow() ? esc(secNow()) + ' projects' : 'LHI and its partners') + (S.country ? ' in ' + esc(S.country) : '') + ': ';
 function drawReached() {
 const D0 = rowsOf('dist'); const M0 = rowsOf('monthly'); const ids = ['rc-tiles', 'rank-rc-countries', 'chart-rc-time', 'chart-rc-mh']; if (!D0 || !M0) { skeleton(ids, errOf(['dist', 'monthly'])); return; } ready(ids);
 const tm = todayIso().slice(0, 7); const D = D0.filter((r) => !r.planned && inCountry(r)); const Dy = D.filter(inYear); const My = M0.filter((r) => inCountry(r) && r.month <= tm).filter(inYear); const mm = metrics(Dy, My, null);
 const shelM = d3.rollups(My.filter((r) => r.shelter_adults + r.shelter_minors > 0), (v) => d3.sum(v, (r) => r.shelter_adults + r.shelter_minors), (r) => r.month); const shel = shelM.length ? d3.sum(shelM, (d) => d[1]) / shelM.length : 0;
-tiles('rc-tiles', [{ label: 'Households served', value: big(mm.families), note: 'with goods' }, { label: 'People reached with goods', value: big(mm.people), note: 'members of those households' }, { label: 'Patients treated', value: big(sum(My, 'med_children') + sum(My, 'med_adults')), note: 'children and adults, reported monthly' }, { label: 'MHPSS participants a month', value: mm.reach > 0 ? big(Math.round(mm.reach)) : '–', note: 'unique participants, average of reported months' }, ...(secNow() ? [{ label: 'Families resettled', value: mm.res_families > 0 ? fmtInt(mm.res_families) : '0', note: fmtInt(mm.homes) + ' homes set up' }, { label: 'People visited at home', value: mm.visit_people > 0 ? big(mm.visit_people) : '0', note: 'counted per visit' }, { label: 'People trained', value: mm.voc_people > 0 ? fmtInt(mm.voc_people) : '0', note: 'vocational training' }, { label: 'People sheltered a month', value: shel > 0 ? fmtInt(Math.round(shel)) : '0', note: 'unique people, average of reported months' }] : [])]);
+tiles('rc-tiles', [{ label: 'Households served', value: big(mm.families), note: 'with goods' }, { label: 'People reached with goods', value: big(mm.people), note: 'members of those households' }, { label: 'Patients treated', value: big(sum(My, 'med_children') + sum(My, 'med_adults')), note: 'children and adults, reported monthly' }, { label: 'MHPSS participants a month', value: mm.reach > 0 ? big(Math.round(mm.reach)) : '–', note: 'unique participants, average of reported months' }, { label: 'Families resettled', value: mm.res_families > 0 ? fmtInt(mm.res_families) : '0', note: fmtInt(mm.homes) + ' homes set up' }, ...(1 ? [{ label: 'People visited at home', value: mm.visit_people > 0 ? big(mm.visit_people) : '0', note: 'counted per visit' }, { label: 'People trained', value: mm.voc_people > 0 ? fmtInt(mm.voc_people) : '0', note: 'vocational training' }, { label: 'People sheltered a month', value: shel > 0 ? fmtInt(Math.round(shel)) : '0', note: 'unique people, average of reported months' }].filter((x) => !/^0$/.test(x.value)) : [])]);
 const byC = groupSum(Dy, 'country', ['households']).filter((r) => r.country && r.households > 0).sort((a, b) => b.households - a.households);
 rankList('rank-rc-countries', byC.slice(0, 10).map((r) => ({ label: r.country, value: r.households, on: S.country === r.country, go: () => setCountry(r.country) })), big, byC.length > 10 ? '+ ' + (byC.length - 10) + ' more countries' : '', sum(byC, 'households'));
 { const pt = sum(My, 'med_children') + sum(My, 'med_adults'); const parts = []; if (mm.families > 0) parts.push('<b>' + big(mm.families) + '</b> households, about <b>' + big(mm.people) + '</b> people, with goods'); if (pt > 0) parts.push('<b>' + big(pt) + '</b> patients with medical care'); if (mm.reach > 0) parts.push('about <b>' + big(Math.round(mm.reach)) + '</b> people a month with psychosocial support'); if (shel > 0) parts.push('about <b>' + fmtInt(Math.round(shel)) + '</b> people a month with shelter');
-$('lead-reached').innerHTML = parts.length ? leadWhen() + ' reached ' + (parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0]) + '.' : secNow() ? 'No households or patients are counted for ' + esc(secNow()) + ' in this selection.' : ''; }
+$('lead-reached').innerHTML = parts.length ? leadWhen('Reached') + (parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0]) + '.' : secNow() ? 'No households or patients are counted for ' + esc(secNow()) + ' in this selection.' : ''; }
 { const TP = My.map((r) => ({ b: bucketOf(r), proj: PL(r.code), v: (r.mh_unique || 0) + (r.pss_unique || 0) })).filter((r) => r.v > 0); if (TP.length) stacked($('chart-rc-mh'), TP, { x: 'b', series: 'proj', value: 'v', domain: buckets(M0.filter((r) => inCountry(r) && r.month <= tm)), fmt: (v) => fmtInt(Math.round(v)), top: 6, legend: 'lg-rc-mh', onPick: S.year ? null : setYear }); else { $('chart-rc-mh').replaceChildren(Object.assign(document.createElement('div'), { className: 'empty', textContent: 'No participants reported in this selection' })); $('lg-rc-mh').replaceChildren(); } }
 stacked($('chart-rc-time'), Dy.map((r) => ({ ...r, sector: sectorOf(r.code) || 'Other', b: bucketOf(r) })), { x: 'b', series: 'sector', value: 'households', domain: buckets(D), fmt: fmtInt, top: 8, legend: 'lg-rc-time', color: sectorColor, onPick: S.year ? null : setYear });
 }
-const GROUPS = { inkind: () => drawInkind(), livestock: () => drawLivestock(), health: () => drawHealth(), integration: () => drawIntegration() };
+const GROUPS = { livestock: () => drawLivestock(), health: () => drawHealth(), integration: () => drawIntegration() };
 function drawStrip(sec) {
 ['delivered', 'reached', 'changed'].forEach((k) => { $('ps-' + k).hidden = !sec || k !== S.page; }); const el = $('ps-' + S.page); const all = rowsOf('overview'); if (!sec || !all) { if (el) el.replaceChildren(); return; }
 const tm = todayIso().slice(0, 7); const codes = new Set(); const add = (rows, fields) => (rows || []).forEach((r) => { if (r.code && inCountry(r) && (!fields || fields.some((f) => r[f] > 0))) codes.add(r.code); }); const D = (rowsOf('dist') || []).filter((r) => !r.planned && inYear(r)); const M = (rowsOf('monthly') || []).filter((r) => r.month <= tm && inYear(r));
@@ -1211,36 +1222,23 @@ const note = document.createElement('p'); note.className = 'note'; note.textCont
 const row = document.createElement('div'); row.className = 'pstrip'; shown.forEach((p) => { const c = projectCard(p, { compact: true, facts: [] }); if (!p.active) c.classList.add('ended'); row.append(c); }); el.replaceChildren(note, row);
 }
 function drawImpact() {
-const sec = secNow(); const pick = sec ? tabOfSector(sec) : ''; const pg = $(S.page); HL.lag = null; HL.scores = null; { } SCOPE = sec ? [sec] : null; drawAll(); if (S.page === 'reached') drawReached();
-Object.keys(GROUPS).forEach((g) => { const on = sec ? g === pick : S.page !== 'delivered'; document.querySelectorAll('.lhi .secblock[data-sec="' + g + '"]').forEach((e) => { e.hidden = !on; }); if (on) { SCOPE = sec ? [sec] : PAGE_SECTORS[g]; GROUPS[g](); } });
+const sec = secNow(); const pick = sec ? tabOfSector(sec) : ''; const pg = $(S.page); HL.lag = null; HL.scores = null; SCOPE = sec ? [sec] : null; drawAll(); if (S.page === 'reached') drawReached();
+Object.keys(GROUPS).forEach((g) => { const on = sec ? g === pick : true; document.querySelectorAll('.lhi .secblock[data-sec="' + g + '"]').forEach((e) => { e.hidden = !on || !!e.closest('#delivered'); }); if (on) { SCOPE = sec ? [sec] : PAGE_SECTORS[g]; GROUPS[g](); } });
 SCOPE = sec ? [sec] : null; const cmp = null;
 const has = (c) => (!c.dataset.only || c.dataset.only === sec) && !c.querySelector('.empty') && (!!c.querySelector('svg circle, .rrow, tbody tr, .lhead, .qplot > *') || [...c.querySelectorAll('svg rect')].some((q) => +q.getAttribute('height') > 0 && q.getAttribute('fill') !== 'transparent'));
 pg.querySelectorAll('.card').forEach((c) => { if (c.closest('details') || c.classList.contains('stash')) return; c.hidden = !!sec && (c === cmp || !has(c)); });
 pg.querySelectorAll('.tile').forEach((x) => { const v = x.querySelector('.big'); x.hidden = !!sec && !!v && /^(0|–|\$0)$/.test((v.firstChild ? v.firstChild.textContent : '').trim()); });
 if (sec) { const top = new Set([...pg.querySelectorAll(':scope > .tiles > .tin:not(.secblock) .tile:not([hidden]) .label, :scope > .tiles > .tile:not([hidden]) .label')].map((e) => e.textContent)); pg.querySelectorAll('.secblock .tile').forEach((x) => { const l = x.querySelector('.label'); if (l && (top.has(l.textContent) || ['Goods provided', 'Households served', 'People reached', 'Patients treated', 'People reached per month'].includes(l.textContent))) x.hidden = true; });
 pg.querySelectorAll('.secblock .facts-line').forEach((e) => { const parts = e.textContent.split(' · '); const keep = parts.filter((s) => !/^(\$0|0)(\s|$)/.test(s.trim())); if (keep.length !== parts.length) e.textContent = keep.join(' · '); }); }
-if (sec) { ['rank-h-supplies', 'rank-in-items'].forEach((id) => { $(id).closest('.card').hidden = true; }); }
-if (S.page === 'delivered') { ({ Integration: ['map-all', 'chart-all-value', 'chart-years'], Shelter: ['map-all'], MHPSS: ['chart-all-vol'] }[sec] || []).forEach((id) => { $(id).closest('.card').hidden = true; }); const first = sec === 'Integration' || sec === 'Shelter'; const grid = pg.querySelector(':scope > .grid'); let after = false; [...pg.children].forEach((e) => { if (e === grid) after = true; e.style.order = !first ? '' : e === grid ? '2' : e.querySelector(':scope > h2.sech') ? '1' : after ? '3' : ''; }); }
+if (S.page === 'delivered') { ({ Livelihoods: ['rank-all-cats'], MHPSS: ['chart-all-vol'] }[sec] || []).forEach((id) => { $(id).closest('.card').hidden = true; }); const first = sec === 'Integration' || sec === 'Shelter'; const grid = pg.querySelector(':scope > .grid'); let after = false; [...pg.children].forEach((e) => { if (e === grid) after = true; e.style.order = !first ? '' : e === grid ? '2' : e.querySelector(':scope > h2.sech') ? '1' : after ? '3' : ''; }); }
 pg.querySelectorAll('.pair').forEach((p) => { p.hidden = !p.querySelector('.card:not([hidden])'); });
 pg.querySelectorAll('.grid').forEach((g) => { if (g.closest('details') || g.classList.contains('inner')) return; const none = !g.querySelector('.card:not([hidden])'); g.hidden = none; const h = g.previousElementSibling; if (h && h.matches('h3.group')) h.hidden = none;
 g.querySelectorAll(':scope > h3.gh').forEach((h3) => { let e = h3.nextElementSibling; let any = false; while (e && !e.matches('h3.gh')) { if (!e.hidden) any = true; e = e.nextElementSibling; } h3.hidden = !any; }); });
 pg.querySelectorAll('.secblock:not([hidden])').forEach((b) => { const h = b.querySelector('h2.sech'); if (h) h.textContent = sec ? 'More on ' + sec : h.dataset.all || ''; if ((b.querySelector('.card, .tile') || b.querySelector(':scope > h2.sech')) && !b.querySelector(b.classList.contains('sectop') ? '.tile:not([hidden])' : '.card:not([hidden]), .lhead')) b.hidden = true; });
 drawStrip(sec); $('sd-' + S.page).textContent = sec ? $('def-' + pick).textContent : '';
-const g = HL.lag; const n = g ? g.good + g.bad + g.unclear : 0; $('lead-changed').innerHTML = n ? 'A year after receiving animals, livestock households improved clearly on <b>' + g.good + ' of ' + n + '</b> measures' + (g.bad ? ' and worsened on ' + g.bad : '') + '.' : ''; { const q = HL.scores; if (q) $('lead-changed').innerHTML += (n ? ' ' : '') + 'In the MHPSS surveys, between <b>' + q.lo + '%</b> and <b>' + q.hi + '%</b> of participants answered yes to each question (' + fmtInt(q.n) + ' answers).'; }
+const g = HL.lag; const n = g ? g.good + g.bad + g.unclear : 0; $('lead-changed').innerHTML = n ? 'Change measured so far: a year after receiving animals, livestock households improved clearly on <b>' + g.good + ' of ' + n + '</b> measures' + (g.bad ? ' and worsened on ' + g.bad : '') + '.' : ''; { const q = HL.scores; if (q) $('lead-changed').innerHTML += (n ? ' ' : 'Change measured so far: ') + (n ? 'In' : 'in') + ' the MHPSS surveys, between <b>' + q.lo + '%</b> and <b>' + q.hi + '%</b> of participants answered yes to each question (' + fmtInt(q.n) + ' answers).'; }
 $('chg-scope').hidden = !!sec; $('chg-none').hidden = !!document.querySelector('#changed .secblock:not([hidden])'); $('chg-none').textContent = 'No measured outcomes for ' + (sec || 'this selection') + ' yet. Delivered and Reached show what this sector did.';
 document.querySelectorAll('#secnav button').forEach((b) => { b.classList.toggle('on', b.dataset.secGo === sec); b.hidden = !!b.dataset.secGo && !SEC_ON[S.page].includes(b.dataset.secGo); });
-}
-function drawInkind() {
-const D0 = rowsOf('dist'); const I0 = rowsOf('item_rows'); const ids = ['ik-tiles'];
-if (D0) {
-const D = D0.filter((r) => !r.planned && inCountry(r)); const Dy = D.filter(inYear); ready(ids);
-const P = periods(); const Dp = P ? D.filter((r) => r.date >= P.ps && r.date <= P.pe) : null; const Dc = P ? Dy.filter((r) => r.date <= P.ce) : Dy; const pv = (f) => (Dp ? sum(Dp, f) : undefined); const vs = vsText(P);
-const tmv = todayIso().slice(0, 7); const vol = sum((rowsOf('monthly') || []).filter((r) => inCountry(r) && inYear(r) && r.month <= tmv), 'volunteer_hrs'); const ships = Dy.filter((r) => r.kind === 'shipment').length;
-tiles('ik-tiles', [{ label: 'Aid delivered', value: usd(sum(Dy, 'value_usd')), cur: sum(Dc, 'value_usd'), prev: pv('value_usd'), vs, note: 'fair market value, USD' }, { label: 'Households served', value: big(sum(Dy, 'households')), cur: sum(Dc, 'households'), prev: pv('households'), vs, note: 'counted per distribution' }, { label: 'People reached', value: big(sum(Dy, 'people')), cur: sum(Dc, 'people'), prev: pv('people'), vs, note: fmtInt(sum(Dy, 'minors')) + ' children, ' + fmtInt(sum(Dy, 'adults')) + ' adults' }, { label: 'Distributions', value: fmtInt(Dy.length), cur: Dc.length, prev: Dp ? Dp.length : undefined, vs, note: ships ? fmtInt(ships) + ' of them shipments' : 'handed out locally' }]);
-$('ik-facts').textContent = [big(sum(Dy, 'items')) + ' items', big(sum(Dy, 'weight_kg') / 1000) + ' metric tons', new Set(Dy.map((r) => r.country).filter(Boolean)).size + ' countries', vol > 0 ? big(vol) + ' volunteer hours' : ''].filter(Boolean).join(' · ');
-const order = (f) => groupSum(Dy, f, ['value_usd']).sort((a, b) => b.value_usd - a.value_usd).map((r) => r[f]); const topResp = order('response').slice(0, 6);
-const byC = groupSum(Dy, 'country', ['value_usd']).filter((r) => r.country && r.value_usd > 0).sort((a, b) => b.value_usd - a.value_usd);
-} else skeleton(ids, errOf(['dist']));
 }
 const T90 = [0, 6.314, 2.920, 2.353, 2.132, 2.015, 1.943, 1.895, 1.860, 1.833, 1.812, 1.796, 1.782, 1.771, 1.761, 1.753, 1.746, 1.740, 1.734, 1.729, 1.725, 1.721, 1.717, 1.714, 1.711, 1.708, 1.706, 1.703, 1.701, 1.699, 1.697];
 const tInv90 = (df) => (df <= 30 ? T90[Math.max(1, Math.floor(df))] : df <= 40 ? 1.684 + 0.013 * (40 - df) / 10 : df <= 60 ? 1.671 + 0.013 * (60 - df) / 20 : df <= 120 ? 1.658 + 0.013 * (120 - df) / 60 : 1.645);
@@ -1318,14 +1316,12 @@ const domV = buckets(M); const TV = My.filter((r) => r.voc_training_hrs > 0).map
 if (TV.length) stacked($('chart-voc'), TV, { x: 'b', series: 'proj', value: 'voc_training_hrs', domain: domV, fmt: (v) => fmtInt(Math.round(v)), top: 5, legend: 'lg-voc', onPick: S.year ? null : setYear }); else { $('chart-voc').replaceChildren(Object.assign(document.createElement('div'), { className: 'empty', textContent: 'No training hours reported in this selection' })); $('lg-voc').replaceChildren(); }
 const lvItems = new Map(); const bump = (code, f, v) => { if (!lvItems.has(code)) lvItems.set(code, { code, animals: 0, households: 0, hours: 0 }); lvItems.get(code)[f] += Number(v) || 0; };
 Iy.forEach((r) => bump(r.code, 'animals', r.items)); Dy.forEach((r) => bump(r.code, 'households', r.households)); My.forEach((r) => { if (r.voc_training_hrs > 0) bump(r.code, 'hours', r.voc_training_hrs); });
-const soonD = D0.filter((r) => r.planned && r.kind === 'livestock' && inCountry(r)).sort((a, b) => a.date.localeCompare(b.date)); const LD = [...soonD, ...Dy.slice().sort((a, b) => b.date.localeCompare(a.date))].map((r) => ({ ...r, recipient: rt.get(r.dist_code) || '' }));
-tables['t-lv-dists'].set(LD); $('n-lv-dists').textContent = (soonD.length ? soonD.length + ' planned, ' : '') + fmtInt(Dy.length) + ' completed' + (S.year ? ' in ' + S.year : '') + ', newest first' + (RT ? ' · ' + LD.filter((r) => r.recipient === 'Secondary').length + ' to secondary recipients' : '');
 } else skeleton([...ids, 'lv-cards'], errOf(['dist', 'item_rows', 'monthly']));
 const RG = rowsOf('registry_rows'); const regIds = ['rank-reg-gender', 'rank-reg-status', 'rank-reg-origin'];
-if (RG) { const R = RG.filter(inCountry); const tot = R.filter((r) => r.kind === 'total'); const demo = R.filter((r) => r.kind === 'demo'); const orig = R.filter((r) => r.kind === 'origin'); const hh = sum(tot, 'households'); ready(regIds);
-$('n-registry').textContent = hh ? fmtInt(hh) + ' households registered in ' + fmtInt(tot.length) + (tot.length === 1 ? ' project' : ' projects') + ', with ' + fmtInt(sum(tot, 'adults') + sum(tot, 'minors')) + ' members (' + fmtInt(sum(tot, 'minors')) + ' children); all years' : 'No registered households in this selection';
+if (RG) { const R = RG.filter(inCountry); const tot = R.filter((r) => r.kind === 'total'); const demo = R.filter((r) => r.kind === 'demo'); const orig = R.filter((r) => r.kind === 'origin'); const hh = sum(tot, 'households'); ready(regIds); const KO = !S.country || S.country === 'United States' ? rowsOf('client_origins') || [] : []; const kN = d3.sum(KO, (r) => r.clients);
+$('n-registry').textContent = hh ? fmtInt(hh) + ' households registered in ' + fmtInt(tot.length) + (tot.length === 1 ? ' project' : ' projects') + ', with ' + fmtInt(sum(tot, 'adults') + sum(tot, 'minors')) + ' members (' + fmtInt(sum(tot, 'minors')) + ' children)' + (kN ? ', and ' + fmtInt(kN) + ' client households in the United States' : '') + '; all years' : 'No registered households in this selection';
 const cut = (rows, f, id) => { const g = groupSum(rows, f, ['households']).map((r) => ({ label: r[f], value: r.households })).filter((r) => r.value > 0).sort((a, b) => b.value - a.value); const top = g.slice(0, 6); const rest = d3.sum(g.slice(6), (r) => r.value); if (rest) top.push({ label: 'Other', value: rest }); const miss = hh - d3.sum(g, (r) => r.value); if (miss > 0) top.push({ label: 'Not recorded', value: miss }); rankList(id, top, fmtInt, '', hh); };
-cut(demo, 'gender', 'rank-reg-gender'); cut(demo, 'status', 'rank-reg-status'); cut(orig, 'origin', 'rank-reg-origin');
+cut(demo, 'gender', 'rank-reg-gender'); cut(demo, 'status', 'rank-reg-status'); { const m = new Map(); let oth = 0; orig.forEach((r) => m.set(r.origin, (m.get(r.origin) || 0) + r.households)); KO.forEach((r) => { if (r.clients < 5 || /^Other countries/.test(r.country)) oth += r.clients; else m.set(r.country, (m.get(r.country) || 0) + r.clients); }); const g = [...m].filter((x) => x[0] && x[1] > 0).sort((a, b) => b[1] - a[1]); const top = g.slice(0, 5).map(([label, value]) => ({ label, value })); const rest = d3.sum(g.slice(5), (x) => x[1]) + oth; if (rest) top.push({ label: 'Other', value: rest }); const miss = hh + kN - d3.sum(g, (x) => x[1]) - oth; if (miss > 0) top.push({ label: 'Not recorded', value: miss }); rankList('rank-reg-origin', top, fmtInt, '', hh + kN); }
 } else skeleton(regIds, errOf(['registry_rows']));
 if (H) {
 fillSelect('f-species', [...new Set(H.map((r) => r.species))].sort(), 'All species', S.species);
@@ -1355,7 +1351,6 @@ const teamS = [{ name: 'International coordinators', color: dash.colors[0], poin
 if (teamS.length) lines($('chart-team'), teamS, { domain: dom, xFmt: bucketFmt, tipX: bucketLong, yFmt: d3.format('.1f'), legend: 'lg-team' }); else { $('chart-team').replaceChildren(Object.assign(document.createElement('div'), { className: 'empty', textContent: 'No Serres volunteer figures in this selection' })); $('lg-team').replaceChildren(); }
 const TM = T.flatMap((r) => [{ b: r.b, s: 'Children', v: r.med_children }, { b: r.b, s: 'Adults', v: r.med_adults }]).filter((r) => r.v > 0);
 if (TM.length) stacked($('chart-med'), TM, { x: 'b', series: 's', value: 'v', domain: dom, fmt: fmtInt, top: 2, legend: 'lg-med', onPick: S.year ? null : setYear }); else { $('chart-med').replaceChildren(Object.assign(document.createElement('div'), { className: 'empty', textContent: 'No patients reported in this selection' })); $('lg-med').replaceChildren(); }
-const I0 = rowsOf('item_rows'); if (I0) { const I = I0.filter((r) => inCountry(r) && inYear(r)); const g = groupSum(I, 'item', ['value_usd']).filter((r) => r.value_usd > 0).sort((a, b) => b.value_usd - a.value_usd); $('rank-h-supplies').classList.remove('dash-skeleton'); rankList('rank-h-supplies', g.slice(0, 8).map((r) => ({ label: r.item, value: r.value_usd })), usd, g.length > 8 ? '+ ' + fmtInt(g.length - 8) + ' more items' : '', sum(g, 'value_usd')); } else skeleton(['rank-h-supplies'], errOf(['item_rows']));
 const fields = ['mhpss_act_hrs', 'mhpss_part_hrs', 'med_treatments', 'volunteer_hrs', 'voc_training_hrs']; const country = Object.fromEntries(My.map((r) => [r.code, r.country]));
 drawHealthExtras(dom);
 tables['t-h-projects'].set(groupSum(My, 'code', fields).map((r) => ({ ...r, country: country[r.code] })).filter((r) => fields.some((f) => r[f] > 0)).sort((a, b) => b.mhpss_part_hrs - a.mhpss_part_hrs || b.volunteer_hrs - a.volunteer_hrs));
@@ -1389,7 +1384,7 @@ card.addEventListener('click', () => openProject(p)); card.addEventListener('key
 function toggleFilters(open) { const p = $('filters'); const b = $('f-toggle'); const on = open === undefined ? p.hidden : open; p.hidden = !on; b.classList.toggle('open', on); b.setAttribute('aria-expanded', on ? 'true' : 'false'); }
 const COUNTRY_OF = { map: null };
 function countryOf(code) { if (!COUNTRY_OF.map) { const pp = rowsOf('project_points'); if (!pp) return ''; COUNTRY_OF.map = new Map(pp.map((p) => [p.code, p.country])); } return COUNTRY_OF.map.get(code) || ''; }
-const inGrants = (r) => (!S.gsector || sectorOf(r.code) === S.gsector) && (!S.country || countryOf(r.code) === S.country) && (!S.org || orgOf(r.code) === S.org) && (!S.type || typeOf(r.code) === S.type);
+const inGrants = (r) => qOk(r.code) && (!S.gsector || sectorOf(r.code) === S.gsector) && (!S.country || countryOf(r.code) === S.country) && (!S.org || orgOf(r.code) === S.org) && (!S.type || typeOf(r.code) === S.type);
 function drawGrantFilters() {
 const PP = rowsOf('project_points') || []; if (PP.length && !ORG.byCode.size) PP.forEach((p) => { ORG.byCode.set(p.code, p.partner_name || p.partner); if (p.partner && !ORG.byAbbr.has(p.partner)) ORG.byAbbr.set(p.partner, p.partner_name || p.partner); });
 const G = rowsOf('grant_rows'); if (!G) return; const codes = [...new Set(G.map((g) => g.code))]; const pick = (skip) => codes.filter((c) => (skip === 'sector' || !S.gsector || sectorOf(c) === S.gsector) && (skip === 'country' || !S.country || countryOf(c) === S.country) && (skip === 'org' || !S.org || orgOf(c) === S.org) && (skip === 'type' || !S.type || typeOf(c) === S.type));
@@ -1400,9 +1395,9 @@ setOptions('f-org', opts('org', orgOf), 'All organizations', S.org); S.org = $('
 setOptions('f-type', opts('type', typeOf), 'All project types', S.type); S.type = $('f-type').value;
 }
 function drawChips() {
-const grants = S.page === 'portfolio'; const nf = [grants ? S.gsector : '', S.country, S.org, S.type].filter(Boolean).length; $('f-count').textContent = nf || ''; $('f-toggle').classList.toggle('has', nf > 0);
-const el = $('f-chips'); const on = S.page !== 'overview'; const list = on ? [grants ? ['gsector', S.gsector] : ['year', S.year], ['country', S.country], ['org', S.org], ['type', S.type]].filter((x) => x[1]) : [];
-el.replaceChildren(...(list.length ? [Object.assign(document.createElement('span'), { className: 'count', textContent: 'Showing' })] : []), ...list.map(([f, v]) => { const c = document.createElement('button'); c.className = 'kindchip on'; c.textContent = v + ' ×'; c.title = 'Remove this filter'; c.addEventListener('click', () => { S[f] = ''; if (f === 'year') $('f-year').value = ''; if (f === 'country') $('f-country').value = ''; draw(); }); return c; }));
+const grants = S.page === 'portfolio'; const ovp = S.page === 'overview'; const nf = (ovp ? [OV.sector, OV.kind, OV.country, OV.place, OV.org] : [grants ? S.gsector : '', S.country, S.org, S.type]).filter(Boolean).length; $('f-count').textContent = nf || ''; $('f-toggle').classList.toggle('has', nf > 0);
+const el = $('f-chips'); const list = (ovp ? [['sector', OV.sector], ['kind', OV.kind], ['country', OV.country], ['place', OV.place], ['org', OV.org]] : [grants ? ['gsector', S.gsector] : ['year', S.year], ['country', S.country], ['org', S.org], ['type', S.type]]).concat([['q', S.q]]).filter((x) => x[1]);
+el.replaceChildren(...(list.length ? [Object.assign(document.createElement('span'), { className: 'count', textContent: 'Showing' })] : []), ...list.map(([f, v]) => { const c = document.createElement('button'); c.className = 'kindchip on'; c.textContent = (f === 'q' ? 'Search: ' : '') + v + ' ×'; c.title = 'Remove this filter'; c.addEventListener('click', () => { if (f === 'q') { S.q = ''; $('q').value = ''; draw(); return; } if (ovp) { OV[f] = ''; draw(); return; } S[f] = ''; if (f === 'year') $('f-year').value = ''; if (f === 'country') $('f-country').value = ''; draw(); }); return c; }));
 }
 const fmtSpan = (a, b) => { if (!a || a === b) return fmtDate(b); const f = (s) => d3.utcFormat(s)(new Date(a + 'T00:00:00Z')); return a.slice(0, 4) !== b.slice(0, 4) ? fmtDate(a) + ' – ' + fmtDate(b) : a.slice(0, 7) === b.slice(0, 7) ? f('%b %-d') + '–' + d3.utcFormat('%-d, %Y')(new Date(b + 'T00:00:00Z')) : f('%b %-d') + ' – ' + fmtDate(b); };
 const GC = { open: false };
@@ -1469,15 +1464,15 @@ function fillDialogActions() {
 const dlg = $('ov-dialog'); const box = dlg.querySelector('.actions .go'); const p = OPEN.p; if (!box || !p) return;
 const has = (rows, fields) => (rows || []).some((r) => r.code === p.code && (!fields || fields.some((f) => r[f] > 0))); const D = (rowsOf('dist') || []).filter((r) => !r.planned); const M = rowsOf('monthly') || [];
 const on = { delivered: has(D) || has(M, ['mhpss_part_hrs', 'med_treatments', 'volunteer_hrs', 'voc_training_hrs', 'visit_hrs', 'shelter_adults', 'shelter_minors']), reached: has(D, ['households']) || has(M, ['mh_unique', 'pss_unique', 'med_children', 'med_adults', 'visit_people', 'shelter_adults', 'shelter_minors']) || has(rowsOf('registry_rows')), changed: has(rowsOf('survey_rows')) || (p.sector === 'MHPSS' && (rowsOf('mhpss_scores') || []).some((r) => p.code.includes('_' + String(r.survey).split(' ')[0] + '_'))) };
-const keys = ['delivered', 'reached', 'changed'].filter((k) => on[k]); const sig = p.code + '|' + keys.join(); if (box.dataset.done === sig) return; box.dataset.done = sig; const names = { delivered: 'Delivered', reached: 'Reached', changed: 'Changed' };
-const out = keys.map((k) => { const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.textContent = names[k]; b.title = 'Open Impact, ' + names[k] + ', for this project'; b.addEventListener('click', () => { dlg.close(); S.year = ''; $('f-year').value = ''; S.country = p.country; S.org = p.partner; S.type = p.kind; S.sector = SEC7.includes(p.sector) ? p.sector : ''; show(k); }); return b; });
-box.replaceChildren(...(out.length ? [Object.assign(document.createElement('span'), { className: 'muted', textContent: 'Its impact:' }), ...out] : []));
+const keys = ['delivered', 'reached', 'changed'].filter((k) => on[k]); const sig = p.code + '|' + keys.join(); if (box.dataset.done === sig) return; box.dataset.done = sig; const names = { delivered: 'Outputs', reached: 'Reach', changed: 'Outcomes' };
+const out = keys.map((k) => { const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.innerHTML = esc(names[k]) + ' <span aria-hidden="true">›</span>'; b.title = 'Open Results, ' + names[k] + ', for this project'; b.addEventListener('click', () => { dlg.close(); S.year = ''; $('f-year').value = ''; S.country = p.country; S.org = p.partner; S.type = p.kind; S.sector = SEC7.includes(p.sector) ? p.sector : ''; show(k); }); return b; });
+box.replaceChildren(...(out.length ? [Object.assign(document.createElement('span'), { className: 'muted', textContent: 'Results of this project' }), ...out] : []));
 }
 function fillDialogDists() {
 const box = $('ov-dialog').querySelector('.dlg-dists'); const p = OPEN.p; const D = rowsOf('dist'); if (!box || !p || !D) return; const RT = rowsOf('recipient_types');
 const sig = p.code + '|' + (RT ? 1 : 0) + (rowsOf('dist_kind_list') ? 1 : 0); if (box.dataset.done === sig) return; box.dataset.done = sig; box.replaceChildren(); const rows = D.filter((r) => r.code === p.code).sort((a, b) => String(b.date).localeCompare(String(a.date))); if (!rows.length) return; const sec = new Set((RT || []).filter((r) => r.recipient === 'Secondary').map((r) => r.dist_code));
 const show = (n) => { box.innerHTML = '<p class="muted"><b>Distributions</b> · ' + fmtInt(rows.length) + (rows.length > 1 ? ', newest first' : '') + ' · ' + fmtMoney(sum(rows.filter((r) => !r.planned), 'value_usd')) + ' delivered</p><div class="tbox short"><table><thead><tr><th>Date</th><th>What</th><th class="num">Households</th><th class="num">Value</th></tr></thead><tbody>'
-+ rows.slice(0, n).map((r) => '<tr><td>' + esc(fmtDate(r.date)) + (r.planned ? ' <span class="flag warn">Planned</span>' : '') + '</td><td>' + esc(whatOf(r)) + (sec.has(r.dist_code) ? ' <span class="muted">secondary recipients</span>' : '') + '</td><td class="num">' + fmtInt(r.households) + '</td><td class="num">' + (r.value_usd ? fmtMoney(r.value_usd) : '–') + '</td></tr>').join('') + '</tbody></table></div>' + (rows.length > n ? '<button class="btn" type="button" data-more="d">Show all ' + fmtInt(rows.length) + ' distributions</button>' : '');
++ rows.slice(0, n).map((r) => '<tr><td>' + esc(fmtDate(r.date)) + (r.planned ? ' <span class="flag warn">Planned</span>' : '') + '</td><td>' + esc(whatOf(r)) + '</td><td class="num">' + fmtInt(r.households) + (sec.has(r.dist_code) ? '<br><span class="muted">secondary recipients</span>' : '') + '</td><td class="num">' + (r.value_usd ? fmtMoney(r.value_usd) : '–') + '</td></tr>').join('') + '</tbody></table></div>' + (rows.length > n ? '<button class="btn" type="button" data-more="d">Show all ' + fmtInt(rows.length) + ' distributions</button>' : '');
 box.querySelectorAll('[data-more]').forEach((b) => b.addEventListener('click', () => show(1e9))); }; show(200);
 }
 function fillDialogVisits() {
@@ -1492,6 +1487,7 @@ const d = document.createElement('details'); d.className = 'rep'; d.open = !!ope
 d.innerHTML = '<summary><b>' + esc(fmtMonth(r.month)) + '</b>' + (withProject ? ' <span>' + esc(PL(r.code)) + '</span>' : '') + ' <span class="muted">' + has.map((x) => x[1].toLowerCase()).join(', ') + '</span></summary>' + has.map(([f, label]) => '<h5>' + label + '</h5><p>' + esc(r[f]) + '</p>').join('');
 return d;
 }
+function peekReport(d, r) { const first = REPORT_PARTS.map(([f]) => r[f]).find(Boolean); if (!first) return d; d.open = true; d.classList.add('clamp'); const p = document.createElement('p'); p.className = 'peek'; p.textContent = first; const b = document.createElement('button'); b.type = 'button'; b.className = 'linkish more'; b.textContent = '… Read the full report'; b.addEventListener('click', () => d.classList.remove('clamp')); d.append(p, b); d.addEventListener('toggle', () => { if (!d.open) d.classList.remove('clamp'); }); return d; }
 function drawReports() {
 const el = $('narr-list'); const fold = el.closest('details'); if (fold && !fold.open) { if (!REP.wired) { REP.wired = true; fold.addEventListener('toggle', () => { if (fold.open) drawReports(); }); } if (el.childElementCount) el.replaceChildren(); return; }
 const N = rowsOf('narratives'); if (!N) { if (errOf(['narratives'])) failed(el); return; }
@@ -1503,38 +1499,15 @@ el.replaceChildren(...out); $('c-narr').textContent = Math.min(REP.n, rows.lengt
 }
 $('q-narr').addEventListener('input', (e) => { REP.q = e.target.value.trim(); REP.n = 15; drawReports(); });
 function drawIntegration() {
-const D0 = rowsOf('dist'); const M0 = rowsOf('monthly'); const I0 = rowsOf('item_rows'); const K = rowsOf('client_origins'); const ids = ['in-tiles', 'chart-in-hh', 'chart-in-visits', 'rank-in-proj', 'rank-in-places']; const none = (id, text) => $(id).replaceChildren(Object.assign(document.createElement('div'), { className: 'empty', textContent: text }));
-if (!D0 || !M0) { skeleton([...ids, 'in-cards'], errOf(['dist', 'monthly'])); } else {
-const tm = todayIso().slice(0, 7); const D = D0.filter((r) => !r.planned && inCountry(r)); const Dy = D.filter(inYear); const M = M0.filter((r) => inCountry(r) && r.month <= tm); const My = M.filter(inYear);
-const P = periods(); const vs = vsText(P); const Dp = P ? D.filter((r) => r.date >= P.ps && r.date <= P.pe) : []; const Dc = P ? Dy.filter((r) => r.date <= P.ce) : Dy; const Mp = P ? M.filter((r) => r.month >= P.ps.slice(0, 7) && r.month <= P.pe.slice(0, 7)) : [];
-const house = (rows) => rows.filter((r) => r.kind === 'housing'); const d = (f, cur, prev) => (P ? { cur: sum(cur, f), prev: sum(prev, f), vs } : {}); const H = house(Dy);
-ready(ids);
-tiles('in-tiles', [{ ...d('households', house(Dc), house(Dp)), label: 'Families resettled', value: big(sum(H, 'households')), note: fmtInt(H.length) + ' homes set up' }, { ...d('value_usd', Dc, Dp), label: 'Goods provided', value: usd(sum(Dy, 'value_usd')), note: 'fair market value, USD' }, { ...d('households', Dc, Dp), label: 'Households served', value: big(sum(Dy, 'households')), note: 'counted per distribution' }, { ...d('visit_hrs', My, Mp), label: 'Family visit hours', value: big(sum(My, 'visit_hrs')), note: fmtInt(sum(My, 'visits')) + ' home visits' }]);
-$('in-facts').textContent = [fmtInt(Dy.length) + ' distributions', H.length ? fmtMoney(sum(H, 'value_usd') / H.length) + ' of goods per home set-up' : '', sum(My, 'visit_people') ? fmtInt(sum(My, 'visit_people')) + ' people visited, counted per visit' : '', sum(My, 'volunteer_hrs') ? big(sum(My, 'volunteer_hrs')) + ' volunteer hours' : ''].filter(Boolean).join(' · ');
-const sm = $('f-inmetric').value; const dom = buckets([...D, ...M]); const T = Dy.map((r) => ({ ...r, b: bucketOf(r), proj: PL(r.code), distributions: 1 })); const ov = new Map((rowsOf('overview') || []).map((p) => [p.code, p]));
-const ranked = d3.rollups(T, (v) => ({ value: sum(v, sm), code: v[0].code }), (r) => r.proj).filter((x) => x[1].value > 0).sort((a, b) => b[1].value - a[1].value);
-if (ranked.length) stacked($('chart-in-hh'), T, { x: 'b', series: 'proj', value: sm, domain: dom, fmt: sm === 'value_usd' ? fmtMoney : fmtInt, top: 6, legend: 'lg-in-hh', onPick: S.year ? null : setYear }); else { none('chart-in-hh', 'No distributions in this selection'); $('lg-in-hh').replaceChildren(); }
-rankList('rank-in-proj', ranked.slice(0, 8).map(([label, v], k) => ({ label, value: v.value, color: k < 6 ? dash.colors[k % dash.colors.length] : 'var(--cds-chart-muted)', go: ov.has(v.code) ? () => openProject(ov.get(v.code)) : null })), sm === 'value_usd' ? usd : big, ranked.length > 8 ? '+ ' + (ranked.length - 8) + ' more projects' : '', d3.sum(ranked, (x) => x[1].value));
-const pl = groupSum(H, 'location', ['households']).filter((r) => r.location && r.households > 0).sort((a, b) => b.households - a.households); const plBig = pl.filter((r) => r.households >= 5); const plRest = pl.filter((r) => r.households < 5); const places = plBig.slice(0, 8).map((r) => ({ label: r.location, value: r.households })); const tail = sum(plBig.slice(8), 'households') + sum(plRest, 'households'); if (tail) places.push({ label: 'Other places (' + (plBig.slice(8).length + plRest.length) + ')', value: tail });
-rankList('rank-in-places', places, fmtInt, '', sum(pl, 'households'));
-const V = My.filter((r) => r.visit_hrs > 0).map((r) => ({ ...r, b: bucketOf(r), s: 'Visit hours' }));
-{ const SH = My.map((r) => ({ ...r, b: bucketOf(r) })).flatMap((r) => [{ b: r.b, s: 'Adults', v: r.shelter_adults }, { b: r.b, s: 'Children', v: r.shelter_minors }]).filter((r) => r.v > 0); ['chart-shel', 'chart-shel-r'].forEach((id) => { $(id).classList.remove('dash-skeleton'); if (SH.length) stacked($(id), SH, { x: 'b', series: 's', value: 'v', domain: dom, fmt: fmtInt, top: 2, legend: 'lg-' + id, onPick: S.year ? null : setYear }); else if (!off($(id))) { none(id, 'No people sheltered reported in this selection'); $('lg-' + id).replaceChildren(); } }); }
-if (V.length) stacked($('chart-in-visits'), V, { x: 'b', series: 's', value: 'visit_hrs', domain: dom, fmt: (v) => fmtInt(Math.round(v)), top: 1, labels: true, short: (v) => fmtInt(Math.round(v)), onPick: S.year ? null : setYear }); else none('chart-in-visits', 'No family visits in this selection');
-const items = new Map(); const bump = (code, f, v) => { if (!items.has(code)) items.set(code, { code, households: 0, value: 0, hours: 0, vol: 0 }); items.get(code)[f] += Number(v) || 0; };
-Dy.forEach((r) => { bump(r.code, 'households', r.households); bump(r.code, 'value', r.value_usd); }); My.forEach((r) => { bump(r.code, 'hours', r.visit_hrs); bump(r.code, 'vol', r.volunteer_hrs); });
-}
-if (I0) { const I = I0.filter((r) => inCountry(r) && inYear(r)); const g = groupSum(I, 'item', ['value_usd']).filter((r) => r.value_usd > 0).sort((a, b) => b.value_usd - a.value_usd); ready(['rank-in-items']); rankList('rank-in-items', g.slice(0, 8).map((r) => ({ label: r.item, value: r.value_usd })), usd, g.length > 8 ? '+ ' + fmtInt(g.length - 8) + ' more items' : '', sum(g, 'value_usd')); } else skeleton(['rank-in-items'], errOf(['item_rows']));
-if (K) { ready(['rank-clients']); const show = !S.country || S.country === 'United States'; const grouped = (r) => r.clients < 5 || /^Other countries/.test(r.country); const big5 = K.filter((r) => !grouped(r)).sort((a, b) => b.clients - a.clients); const rest = K.filter(grouped); const rows = big5.slice(0, 10).map((r) => ({ label: r.country, value: r.clients })); const more = d3.sum(big5.slice(10), (r) => r.clients) + d3.sum(rest, (r) => r.clients); if (more) rows.push({ label: 'Other countries (' + (big5.slice(10).length + rest.length) + ')', value: more });
-$('n-clients').textContent = fmtInt(d3.sum(K, (r) => r.clients)) + ' client households with ' + fmtInt(d3.sum(K, (r) => r.members)) + ' members (' + fmtInt(d3.sum(K, (r) => r.minors)) + ' children); all years';
-if (show && rows.length) rankList('rank-clients', rows, fmtInt, '', d3.sum(K, (r) => r.clients)); else none('rank-clients', 'Client records belong to the LHI programs in the United States');
-} else skeleton(['rank-clients'], errOf(['client_origins']));
+const M0 = rowsOf('monthly'); const el = $('chart-shel-r'); if (!M0) { skeleton(['chart-shel-r'], errOf(['monthly'])); return; } ready(['chart-shel-r']);
+const tm = todayIso().slice(0, 7); const M = M0.filter((r) => inCountry(r) && r.month <= tm); const SH = M.filter(inYear).map((r) => ({ ...r, b: bucketOf(r) })).flatMap((r) => [{ b: r.b, s: 'Adults', v: r.shelter_adults }, { b: r.b, s: 'Children', v: r.shelter_minors }]).filter((r) => r.v > 0);
+if (SH.length) stacked(el, SH, { x: 'b', series: 's', value: 'v', domain: buckets(M), fmt: fmtInt, top: 2, legend: 'lg-chart-shel-r', onPick: S.year ? null : setYear }); else { el.replaceChildren(Object.assign(document.createElement('div'), { className: 'empty', textContent: 'No people sheltered reported in this selection' })); $('lg-chart-shel-r').replaceChildren(); }
 }
 function drawPortfolio() {
 const G = rowsOf('grant_rows');
 if (G) { ready(['chart-grants', 'g-tiles']); PL(''); const t = todayIso(); const soon = addDays(t, 90);
 const info = ganttGrants($('chart-grants'), G, t, soon); const Gs = G.filter(inGrants); const run = Gs.filter((g) => g.running === 'running'); const up = Gs.filter((g) => g.running === 'upcoming'); const endSet = new Set(info.ending || []); const end = run.filter((g) => endSet.has(g.code) && !g.over && g.end <= soon);
 tiles('g-tiles', [{ label: 'Running grants', value: fmtInt(run.length), note: 'in ' + fmtInt(new Set(run.map((g) => g.code)).size) + ' projects' + ((n) => (n ? ' · ' + n + ' past ' + (n === 1 ? 'its' : 'their') + ' end date' : ''))(run.filter((g) => g.over).length) }, { label: 'Running budget', value: usd(sum(run, 'budget')), note: 'total of the running grants' }, { label: 'Ending within 90 days', value: fmtInt(endSet.size), note: endSet.size ? usd(sum(end, 'budget')) + ' · no follow-on grant yet' : 'none without a follow-on grant' }, { label: 'Upcoming grants', value: fmtInt(up.length), note: up.length ? usd(sum(up, 'budget')) + ' starting after today' : 'none recorded yet' }]);
-{ const ov = run.filter((g) => g.over).length; $('lead-grants').innerHTML = '<b>' + fmtInt(run.length) + '</b>' + (run.length === 1 ? ' grant is' : ' grants are') + ' running in <b>' + fmtInt(new Set(run.map((g) => g.code)).size) + '</b> projects' + (endSet.size ? '; <b>' + endSet.size + '</b>' + (endSet.size === 1 ? ' ends' : ' end') + ' within 90 days without a follow-on grant' : '') + (ov ? ', and <b>' + ov + '</b>' + (ov === 1 ? ' is' : ' are') + ' past the end date while the project is still active' : '') + '.'; }
 $('n-grants-tl').textContent = 'One line per project: its running grant, earlier grants faded, upcoming ones outlined. A grant counts as running while its project is marked Active, also past its end date. Click a project to open it.'; } else skeleton(['chart-grants'], errOf(['grant_rows']));
 drawMatrix();
 const inSec = inGrants;
@@ -1542,7 +1515,7 @@ drawYearCounts(G ? G.filter(inSec) : null);
 const MV0 = rowsOf('monitoring'); const MV = MV0 ? MV0.filter(inSec) : null; drawVisits(MV);
 if (MV) { const latest = new Map(); MV.forEach((r) => { if (!latest.has(r.code)) latest.set(r.code, r.status); }); const cnt = (re) => [...latest.values()].filter((v) => re.test(v)).length; const TR = tripsOf(MV); const pl = TR.filter((q) => q.planned).length; $('n-monitoring').textContent = fmtInt(MV.length) + ' visits on ' + fmtInt(TR.length) + ' trips' + (pl ? ', ' + pl + ' of them planned' : '') + ', to ' + fmtInt(latest.size) + (latest.size === 1 ? ' project' : ' projects') + ' · at the latest visit: ' + cnt(/on track/i) + ' on track, ' + cnt(/minor/i) + ' with minor issues, ' + cnt(/off track/i) + ' off track' + (rowsOf('visit_summaries') ? ' · ' + MV.filter((r) => visitNote(r)).length + ' with a written summary' : ''); }
 tables['t-projects'].set(rowsOf('active_projects') || []); tables['t-grants'].set(G || []); drawReports();
-tables['t-reports'].set(rowsOf('recent_reports') || []);
+
 }
 function ganttGrants(el, G, t, soon) {
 const valid = G.filter((g) => g.end && g.end >= g.start && inGrants(g)); const by = d3.group(valid, (g) => g.code); const recent = addDays(t, -60); const day = (a, b) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5);
@@ -1596,7 +1569,7 @@ months.forEach((mo) => { const s = r.cells[mo] || 'not expected'; const c = docu
 if (!rows.length) el.querySelector('tbody').innerHTML = '<tr><td class="empty" colspan="' + (months.length + 1) + '">No project with an active grant in this selection</td></tr>';
 const last = rows.filter((r) => r.cells[lastM] && r.cells[lastM] !== 'not expected'); $('n-matrix-sum').textContent = fmtInt(R.filter((r) => r.status === 'submitted').length) + ' reports over the last six months · ' + last.filter((r) => r.cells[lastM] === 'submitted').length + ' of ' + last.length + ' projects with an active grant reported for ' + fmtMonth(lastM);
 }
-const OV = { sector: '', kind: '', place: '', country: '', q: '' };
+const OV = { sector: '', kind: '', place: '', country: '', org: '', q: '' };
 const placeOf = (p) => p.place + ', ' + p.country;
 const SCOL = { src: null, names: [] };
 const sectorColor = (sector) => { const all = rowsOf('sector_list'); if (SCOL.src !== all) { SCOL.src = all; SCOL.names = all ? all.map((s) => s.sector_name).sort() : []; } const i = SCOL.names.indexOf(sector); return i < 0 ? 'var(--cds-chart-muted)' : dash.colors[i % dash.colors.length]; };
@@ -1606,13 +1579,13 @@ const grantNote = (p) => { if (!p.grant_start) return ''; const a = fmtMonth(p.g
 const span = a === b ? a : a.slice(-4) === b.slice(-4) ? a.slice(0, 3) + '–' + b : a + ' – ' + b;
 if (p.grants_running > 1) return p.grants_running + ' grants' + money + ' · to ' + b;
 return (p.grant_state === 'running' ? '' : p.grant_state === 'upcoming' ? 'Next: ' : 'Last: ') + span + money + (p.grant_over ? ' · past end date' : ''); };
-function ovMatches(p) { const q = OV.q.toLowerCase(); return (!OV.sector || p.sector === OV.sector) && (!OV.kind || p.type === OV.kind) && (!OV.place || placeOf(p) === OV.place) && (!OV.country || p.country === OV.country) && (!q || [p.place, p.country, p.partner, p.kind, p.type, p.sector, p.code, p.description].some((v) => String(v || '').toLowerCase().includes(q))); }
+function ovMatches(p) { return qOk(p.code) && (!OV.sector || p.sector === OV.sector) && (!OV.kind || p.type === OV.kind) && (!OV.place || placeOf(p) === OV.place) && (!OV.country || p.country === OV.country) && (!OV.org || p.partner === OV.org); }
 const OPEN = { p: null };
 function fillDialogReports() {
 const dlg = $('ov-dialog'); const box = dlg.querySelector('.dlg-reports'); const p = OPEN.p; if (!box || !p) return; const N = rowsOf('narratives');
 if (!N) { box.replaceChildren(Object.assign(document.createElement('p'), { className: 'muted', textContent: errOf(['narratives']) ? 'Reports could not be loaded.' : 'Loading reports…' })); return; }
 if (box.dataset.done === p.code) return; box.dataset.done = p.code; const reps = N.filter((r) => r.code === p.code); box.replaceChildren();
-if (reps.length) { const h = document.createElement('p'); h.className = 'muted'; h.innerHTML = '<b>Reports</b> · ' + reps.length + ', newest first'; box.append(h, ...reps.slice(0, 6).map((r) => reportEl(r, false, false))); if (reps.length > 6) box.append(Object.assign(document.createElement('p'), { className: 'muted', textContent: 'Older reports: Grants → Show the records.' })); }
+if (reps.length) { const h = document.createElement('p'); h.className = 'muted'; h.innerHTML = '<b>Reports</b> · ' + reps.length + ', newest first'; const rb = document.createElement('div'); rb.className = 'repbox'; rb.append(...reps.slice(0, 24).map((r, i) => (i === 0 ? peekReport(reportEl(r, false, false), r) : reportEl(r, false, false)))); const go = Object.assign(document.createElement('button'), { type: 'button', className: 'linkish', textContent: 'All reports of this project, on the Grants page' }); go.addEventListener('click', () => { const name = PL(OPEN.p.code); dlg.close(); REP.q = name; REP.n = 15; $('q-narr').value = name; show('portfolio'); $('card-reports').closest('details').open = true; drawReports(); setTimeout(() => $('card-reports').scrollIntoView({ block: 'start' }), 120); }); box.append(h, rb, go); }
 }
 function openProject(p) {
 const dlg = $('ov-dialog'); const c = sectorColor(p.sector); const types = rowsOf('type_list') || []; const ty = types.find((t) => t.type_name === p.kind) || types.find((t) => p.type.startsWith(t.type_name)) || {}; const def = ty.type_definition; const grants = (rowsOf('grant_rows') || []).filter((g) => g.code === p.code);
@@ -1628,34 +1601,38 @@ OPEN.p = p; OPEN.at = Date.now(); fillDialogActions(); fillDialogDists(); fillDi
 if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
 const up = () => { dlg.scrollTop = 0; dlg.firstElementChild.scrollTop = 0; }; up(); setTimeout(up, 0);
 }
+function drawOvFilters(P) { $('f-type').closest('label').style.display = '';
+const pick = (skip) => P.filter((p) => (skip === 'sector' || !OV.sector || p.sector === OV.sector) && (skip === 'kind' || !OV.kind || p.type === OV.kind) && (skip === 'country' || ((!OV.country || p.country === OV.country) && (!OV.place || placeOf(p) === OV.place))) && (skip === 'org' || !OV.org || p.partner === OV.org));
+const opts = (skip, f) => [...new Set(pick(skip).map((p) => p[f]).filter(Boolean))].sort();
+setOptions('f-gsector', opts('sector', 'sector'), 'All sectors', OV.sector); setOptions('f-country', opts('country', 'country'), 'All countries', OV.country); setOptions('f-org', opts('org', 'partner'), 'All organizations', OV.org); setOptions('f-type', opts('kind', 'type'), 'All project types', OV.kind); }
 function drawOverview() {
-const k = dataOf('portfolio_now');
-if (k.status === 'ok' && k.data) { ready(['ov-tiles']); tiles('ov-tiles', [{ label: 'Active projects', value: fmtInt(k.data.active), note: 'marked active and started' }, { label: 'Countries', value: fmtInt(k.data.countries), note: 'with an active project' }, { label: 'Partner organizations', value: fmtInt(k.data.partners), note: 'carrying out the work' }, ((R) => (R.length ? { label: 'Running grants', value: usd(sum(R, 'grant_budget')), note: fmtInt(R.reduce((s, p) => s + Math.max(1, p.grants_running), 0)) + ' grants · ' + usd(k.data.budget) + ' granted to these projects to date' } : { label: 'Grant budget', value: usd(k.data.budget), note: 'all grants of the active projects' }))((rowsOf('overview') || []).filter((p) => p.active && p.grant_state === 'running'))]); } else skeleton(['ov-tiles'], errOf(['portfolio_now']));
+const k = dataOf('portfolio_now'); const PA = (rowsOf('overview') || []).filter((p) => p.active); const FS = PA.filter(ovMatches); const fl = FS.length !== PA.length; const run = FS.filter((p) => p.grant_state === 'running'); const nd = (f) => new Set(FS.map((p) => p[f]).filter(Boolean)).size;
+if (fl) { ready(['ov-tiles']); tiles('ov-tiles', [{ label: 'Active projects', value: fmtInt(FS.length), note: 'of ' + PA.length + ', in this selection' }, { label: 'Countries', value: fmtInt(nd('country')), note: 'in this selection' }, { label: 'Partner organizations', value: fmtInt(nd('partner')), note: 'carrying out the work' }, { label: 'Running grants', value: usd(sum(run, 'grant_budget')), note: fmtInt(run.reduce((s, p) => s + Math.max(1, p.grants_running), 0)) + ' grants running in this selection' }]); }
+else if (k.status === 'ok' && k.data) { ready(['ov-tiles']); tiles('ov-tiles', [{ label: 'Active projects', value: fmtInt(k.data.active), note: 'marked active and started' }, { label: 'Countries', value: fmtInt(k.data.countries), note: 'with an active project' }, { label: 'Partner organizations', value: fmtInt(k.data.partners), note: 'carrying out the work' }, ((R) => (R.length ? { label: 'Running grants', value: usd(sum(R, 'grant_budget')), note: fmtInt(R.reduce((s, p) => s + Math.max(1, p.grants_running), 0)) + ' grants · ' + usd(k.data.budget) + ' granted to these projects to date' } : { label: 'Grant budget', value: usd(k.data.budget), note: 'all grants of the active projects' }))((rowsOf('overview') || []).filter((p) => p.active && p.grant_state === 'running'))]); } else skeleton(['ov-tiles'], errOf(['portfolio_now']));
 const P0 = rowsOf('overview'); const P = P0 ? P0.filter((p) => p.active) : null; const SEC = rowsOf('sector_list'); const TYP = rowsOf('type_list') || [];
 if (!P || !SEC) { skeleton(['map-ov', 'ov-sectors', 'ov-cards'], errOf(['overview', 'sector_list'])); return; }
-ready(['map-ov', 'ov-sectors', 'ov-cards']);
-const shown = P.filter(ovMatches); const filtered = !!(OV.sector || OV.kind || OV.place || OV.country || OV.q); const live = new Set(shown.map((p) => p.code));
+ready(['map-ov', 'ov-sectors', 'ov-cards']); drawOvFilters(P); drawChips();
+const shown = P.filter(ovMatches); const filtered = !!(OV.sector || OV.kind || OV.place || OV.country || OV.org || S.q); const live = new Set(shown.map((p) => p.code));
 const m = new Map(); P.forEach((p) => { if (p.lat == null) return; const key = p.lat + '|' + p.lon + '|' + p.sector; if (!m.has(key)) m.set(key, { lat: p.lat, lon: p.lon, group: p.sector, value: 0, names: [], place: placeOf(p), hit: false }); const o = m.get(key); o.value += 1; o.names.push(p.type); if (live.has(p.code)) o.hit = true; });
 const sectorNames = SEC.map((s) => s.sector_name).sort();
-worldMap($('map-ov'), [...m.values()].map((o) => ({ ...o, label: o.place, detail: o.names.join(', '), dim: filtered && !o.hit, sel: OV.place === o.place })), { fmt: (v) => v + (v === 1 ? ' project' : ' projects'), legend: 'lg-map-ov', groups: sectorNames, size: [4.5, 12], world: true, onPick: (p) => { OV.place = OV.place === p.place ? '' : p.place; if (OV.place) OV.country = ''; if (OV.place && !P.some((x) => placeOf(x) === OV.place && (!OV.sector || x.sector === OV.sector) && (!OV.kind || x.type === OV.kind))) { OV.sector = ''; OV.kind = ''; } drawOverview(); } });
+const mEl = $('map-ov'); if (OV.mw !== mEl.clientWidth) { OV.mw = mEl.clientWidth; OV.mh = 0; } const dm = () => worldMap(mEl, [...m.values()].map((o) => ({ ...o, label: o.place, detail: o.names.join(', '), dim: filtered && !o.hit, sel: OV.place === o.place })), { fmt: (v) => v + (v === 1 ? ' project' : ' projects'), legend: 'lg-map-ov', groups: sectorNames, size: [4.5, 12], world: true, onPick: (p) => { OV.place = OV.place === p.place ? '' : p.place; if (OV.place) OV.country = ''; if (OV.place && !P.some((x) => placeOf(x) === OV.place && (!OV.sector || x.sector === OV.sector) && (!OV.kind || x.type === OV.kind))) { OV.sector = ''; OV.kind = ''; } draw(); } , h: OV.mh }); dm();
 const bySector = d3.rollups(P, (v) => v, (p) => p.sector).sort((a, b) => b[1].length - a[1].length); const fits = (f, v) => P.some((x) => (!OV.place || placeOf(x) === OV.place) && (!OV.country || x.country === OV.country) && x[f] === v);
 $('ov-countries').replaceChildren(...d3.rollups(P, (v) => v, (p) => p.country).sort((a, b) => b[1].length - a[1].length || d3.ascending(a[0], b[0])).map(([name, rows]) => { const c = document.createElement('button'); c.type = 'button'; const hit = rows.filter((p) => { const k = OV.country; OV.country = ''; const r = ovMatches(p); OV.country = k; return r; }).length; c.className = 'kindchip' + (OV.country === name ? ' on' : OV.country || (filtered && !hit) ? ' dim' : filtered ? ' has' : ''); c.textContent = name + ' ' + (filtered && hit !== rows.length ? hit + '/' + rows.length : rows.length);
-c.addEventListener('click', () => { OV.country = OV.country === name ? '' : name; OV.place = ''; if (OV.country && !P.some((x) => x.country === OV.country && (!OV.sector || x.sector === OV.sector) && (!OV.kind || x.type === OV.kind))) { OV.sector = ''; OV.kind = ''; } drawOverview(); }); return c; }));
+c.addEventListener('click', () => { OV.country = OV.country === name ? '' : name; OV.place = ''; if (OV.country && !P.some((x) => x.country === OV.country && (!OV.sector || x.sector === OV.sector) && (!OV.kind || x.type === OV.kind))) { OV.sector = ''; OV.kind = ''; } draw(); }); return c; }));
 $('ov-sectors').replaceChildren(...bySector.map(([name, rows]) => { const b = document.createElement('div'); const hit = rows.filter((p) => live.has(p.code)).length; b.className = 'sector' + (OV.sector === name ? ' on' : filtered ? (hit ? ' has' : ' dim') : ''); b.tabIndex = 0; b.setAttribute('role', 'button'); const def = (SEC.find((s) => s.sector_name === name) || {}).sector_definition || '';
 const kinds = d3.rollups(rows, (v) => v, (p) => p.type).sort((x, y) => y[1].length - x[1].length);
 b.innerHTML = '<i style="background:' + sectorColor(name) + '"></i><b>' + esc(name) + '</b><span class="n">' + (filtered && hit !== rows.length ? hit + '<small> of ' + rows.length + '</small>' : rows.length) + '</span><span class="def">' + esc(def) + '</span><span class="kinds">' + kinds.map(([kd, list]) => { const td = (TYP.find((t) => t.type_name === list[0].kind) || TYP.find((t) => kd.startsWith(t.type_name)) || {}).type_definition || ''; const kh = list.filter((p) => live.has(p.code)).length; return '<span class="kindchip' + (OV.kind === kd ? ' on' : filtered ? (kh ? ' has' : ' dim') : '') + '" data-kind="' + esc(kd) + '" title="' + esc(td) + '">' + esc(kd) + ' ' + (filtered && kh !== list.length ? kh + '/' + list.length : list.length) + '</span>'; }).join('') + '</span>';
-b.addEventListener('click', (e) => { const chip = e.target.closest('.kindchip'); if (chip) { OV.kind = OV.kind === chip.dataset.kind ? '' : chip.dataset.kind; OV.sector = ''; if (OV.kind && !fits('type', OV.kind)) { OV.place = ''; OV.country = ''; } } else { OV.sector = OV.sector === name ? '' : name; OV.kind = ''; if (OV.sector && !fits('sector', OV.sector)) { OV.place = ''; OV.country = ''; } } drawOverview(); });
+b.addEventListener('click', (e) => { const chip = e.target.closest('.kindchip'); if (chip) { OV.kind = OV.kind === chip.dataset.kind ? '' : chip.dataset.kind; OV.sector = ''; if (OV.kind && !fits('type', OV.kind)) { OV.place = ''; OV.country = ''; } } else { OV.sector = OV.sector === name ? '' : name; OV.kind = ''; if (OV.sector && !fits('sector', OV.sector)) { OV.place = ''; OV.country = ''; } } draw(); });
 b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } }); return b; }));
-const active = [['sector', OV.sector], ['kind', OV.kind], ['country', OV.country], ['place', OV.place]].filter((x) => x[1]);
-$('ov-chips').replaceChildren(...active.map(([f, v]) => { const c = document.createElement('button'); c.className = 'kindchip on'; c.textContent = v + ' ×'; c.title = 'Remove this filter'; c.addEventListener('click', () => { OV[f] = ''; drawOverview(); }); return c; }), ...(active.length > 1 ? [Object.assign(document.createElement('button'), { className: 'linkish', textContent: 'Clear all', onclick: () => { OV.sector = ''; OV.kind = ''; OV.place = ''; OV.country = ''; drawOverview(); } })] : []));
 $('c-ov').textContent = shown.length === P.length ? 'All ' + P.length + ' active projects, grouped by sector' : shown.length + ' of ' + P.length + ' active projects';
 const groups = d3.rollups(shown, (v) => v, (p) => p.sector).sort((a, b) => b[1].length - a[1].length); const frag = [];
-groups.forEach(([name, rows]) => { const h = document.createElement('div'); h.className = 'secthead'; const def = (SEC.find((s) => s.sector_name === name) || {}).sector_definition || ''; h.innerHTML = '<i style="background:' + sectorColor(name) + '"></i><b>' + esc(name) + '</b><span>' + rows.length + (rows.length === 1 ? ' project' : ' projects') + '</span>'; const tab = tabOfSector(name); if (tab) { const go = document.createElement('button'); go.className = 'linkish'; go.type = 'button'; go.textContent = 'See impact'; go.addEventListener('click', () => { show(name); }); h.append(go); } frag.push(h);
+groups.forEach(([name, rows]) => { const h = document.createElement('div'); h.className = 'secthead'; const def = (SEC.find((s) => s.sector_name === name) || {}).sector_definition || ''; h.innerHTML = '<i style="background:' + sectorColor(name) + '"></i><b>' + esc(name) + '</b><span>' + rows.length + (rows.length === 1 ? ' project' : ' projects') + '</span>'; const tab = tabOfSector(name); if (tab) { const go = document.createElement('button'); go.className = 'linkish'; go.type = 'button'; go.textContent = 'See results'; go.addEventListener('click', () => { show(name); }); h.append(go); } frag.push(h);
 ((g) => { const one = g.filter((x) => x[1].length === 1); return one.length > 1 ? [...g.filter((x) => x[1].length > 1), [one.map((x) => x[0]).join(', '), one.map((x) => x[1][0]), true]] : g; })(d3.rollups(rows, (v) => v, (p) => p.type).sort((a, b) => b[1].length - a[1].length || d3.ascending(a[0], b[0]))).forEach(([type, list, mixed]) => { const th = document.createElement('div'); th.className = 'typehead'; th.innerHTML = '<b>' + esc(type) + '</b> ' + (mixed ? 'one project each' : list.length); const row = document.createElement('div'); row.className = 'prow'; list.slice().sort((x, y) => (y.grant_budget || 0) - (x.grant_budget || 0) || d3.ascending(x.place, y.place)).forEach((p) => row.append(projectCard(p))); frag.push(th, row); }); });
 if (!shown.length) frag.push(Object.assign(document.createElement('div'), { className: 'empty', textContent: 'No active project matches. Remove a filter or clear the search.' }));
 $('ov-cards').replaceChildren(...frag);
+if (!OV.mh) { const mc = mEl.closest('.card'); const ex = Math.floor(mc.getBoundingClientRect().bottom - $('ov-countries').getBoundingClientRect().bottom - parseFloat(window.getComputedStyle(mc).paddingBottom)); if (ex > 24 && mc.offsetTop === $('ov-sectors').closest('.card').offsetTop) { OV.mh = Math.min(640, mEl.offsetHeight + ex); dm(); } else OV.mh = -1; }
 }
-$('q-ov').addEventListener('input', (e) => { OV.q = e.target.value.trim(); drawOverview(); });
+{ let qt; $('q').addEventListener('input', (e) => { clearTimeout(qt); qt = setTimeout(() => { S.q = e.target.value.trim(); draw(); }, 180); }); }
 $('ov-dialog').addEventListener('click', (e) => { if (e.target === $('ov-dialog') && Date.now() - (OPEN.at || 0) > 450) $('ov-dialog').close(); });
 function setOptions(id, values, allLabel, current) { const sel = $(id); const sig = values.join('|'); if (sel.dataset.sig !== sig) { sel.dataset.sig = sig; sel.replaceChildren(new Option(allLabel, ''), ...values.map((v) => new Option(v, v))); } sel.value = current; if (sel.value !== current) sel.value = ''; }
 function fillSelect(id, values, allLabel, current) { const sel = $(id); if (sel.options.length === values.length + 1) return; sel.replaceChildren(new Option(allLabel, ''), ...values.map((v) => new Option(v || '(none)', v))); sel.value = current; if (sel.value !== current) sel.value = ''; }
@@ -1680,16 +1657,18 @@ function draw() {
 PASS.n++;
 const F = WARM.step >= 1 ? rowsOf('overview_facts') : null; if (F && FACTS.rows !== F) { FACTS.rows = F; FACTS.map = new Map(F.map((r) => [r.code, r])); }
 if (S.page === 'portfolio') drawGrantFilters();
-if (RESULTS.includes(S.page)) { SCOPE = secNow() ? [secNow()] : null; $('f-type').closest('label').style.display = secNow() && !S.type ? 'none' : ''; drawFilters(); const SEC = rowsOf('sector_list'); if (SEC) Object.keys(PAGE_SECTORS).forEach((g) => { $('def-' + g).textContent = PAGE_SECTORS[g].filter((n) => !secNow() || n === secNow()).map((n) => n + ': ' + ((SEC.find((x) => x.sector_name === n) || {}).sector_definition || '')).join(' · '); }); }
+if (RESULTS.includes(S.page)) { SCOPE = secNow() ? [secNow()] : null; $('f-type').closest('label').style.display = secNow() && !S.type ? 'none' : ''; drawFilters(); const SEC = rowsOf('sector_list'); if (SEC) Object.keys(GROUPS).forEach((g) => { const de = $('def-' + g); if (de) de.textContent = PAGE_SECTORS[g].filter((n) => !secNow() || n === secNow()).map((n) => n + ': ' + ((SEC.find((x) => x.sector_name === n) || {}).sector_definition || '')).join(' · '); }); }
 drawChips(); drawNav();
 PAGES[S.page]();
 if (OPEN.p) { fillDialogActions(); fillDialogDists(); fillDialogVisits(); fillDialogReports(); }
+document.querySelectorAll('.lhi .page:not([hidden]) > .tiles').forEach((el) => { const n = [...el.querySelectorAll('.tile')].filter((x) => x.offsetParent).length || 1; const mx = Math.max(1, Math.floor(el.clientWidth / 150)); el.style.setProperty('--n', Math.ceil(n / Math.ceil(n / mx))); });
 SEEN.page = pageSig(); SEEN.dlg = dlgSig();
 warm();
 }
-function show(page, link) { if (page === 'reporting') page = 'portfolio'; if (page === 'impact') page = S.lastImpact || 'delivered'; if (page === 'all') page = 'delivered'; if (PAGE_SECTORS[page]) page = PAGE_SECTORS[page][0]; if (SEC7.includes(page)) { S.sector = page; page = 'delivered'; } if (!PAGES[page]) return; S.page = page; if (RESULTS.includes(page)) S.lastImpact = page; { const sn = $('subnav'); if (!sn.style.getPropertyValue('--w') && sn.scrollWidth) sn.style.setProperty('--w', sn.scrollWidth + 'px'); sn.classList.toggle('shut', !RESULTS.includes(page)); } $('imp').classList.toggle('open', RESULTS.includes(page)); $('secnav').hidden = !RESULTS.includes(page); document.querySelectorAll('#' + page + ' [data-lazy-source]').forEach((el) => { el.setAttribute('data-source', el.getAttribute('data-lazy-source')); el.removeAttribute('data-lazy-source'); }); document.querySelectorAll('.lhi .page').forEach((p) => { p.hidden = p.id !== page; }); document.querySelectorAll('.lhi .bar button[data-go]').forEach((b) => { const on = b.dataset.go === page || (b.dataset.go === 'impact' && RESULTS.includes(page)); b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; }); $('fctl').style.display = page === 'overview' ? 'none' : ''; $('f-year').style.display = page === 'portfolio' ? 'none' : ''; $('f-sector-wrap').style.display = page === 'portfolio' ? '' : 'none'; toggleFilters(false); if (link !== false) dash.setLink(page); draw(); if (link !== false) toTop(); }
+const WIDE = window.matchMedia ? window.matchMedia('(min-width: 761px)') : { matches: true, addEventListener() {} }; function placeSeg() { const sn = $('subnav'); const r2 = $('row2'); const res = RESULTS.includes(S.page); const w = WIDE.matches; if (w && sn.parentNode === r2) $('imp').after(sn); if (!w && sn.parentNode !== r2) r2.prepend(sn); sn.hidden = !res; r2.hidden = !res || (w && !SEC_ON[S.page].length); } WIDE.addEventListener('change', placeSeg);
+function show(page, link) { if (page === 'reporting') page = 'portfolio'; if (page === 'impact') page = S.lastImpact || 'delivered'; if (page === 'all') page = 'delivered'; if (PAGE_SECTORS[page]) page = PAGE_SECTORS[page][0]; if (SEC7.includes(page)) { S.sector = page; page = 'delivered'; } if (!PAGES[page]) return; S.page = page; if (RESULTS.includes(page)) S.lastImpact = page; placeSeg(); $('secnav').hidden = !RESULTS.includes(page) || !SEC_ON[page].length; document.querySelectorAll('#' + page + ' [data-lazy-source]').forEach((el) => { el.setAttribute('data-source', el.getAttribute('data-lazy-source')); el.removeAttribute('data-lazy-source'); }); document.querySelectorAll('.lhi .page').forEach((p) => { p.hidden = p.id !== page; }); document.querySelectorAll('.lhi .bar button[data-go]').forEach((b) => { const on = b.dataset.go === page || (b.dataset.go === 'impact' && RESULTS.includes(page)); b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; }); $('f-year').style.display = RESULTS.includes(page) ? '' : 'none'; $('f-sector-wrap').style.display = RESULTS.includes(page) ? 'none' : ''; toggleFilters(false); if (link !== false) dash.setLink(page); draw(); if (link !== false) toTop(); }
 document.querySelectorAll('.lhi .bar button[data-go]').forEach((b) => b.addEventListener('click', () => { show(b.dataset.go); }));
-document.querySelector('.lhi .bar').addEventListener('keydown', (e) => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; const row = e.target.closest('.nav, .subnav'); if (!row || !e.target.dataset.go) return; const tabs = [...row.querySelectorAll('button[data-go]')]; const i = tabs.indexOf(e.target); const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; e.preventDefault(); show(next.dataset.go); (document.querySelector('.lhi .bar button.on[data-go="' + next.dataset.go + '"]') || next).focus(); });
+document.querySelector('.lhi .bar').addEventListener('keydown', (e) => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; const row = e.target.closest('.nav, .seg'); if (!row || !e.target.dataset.go) return; const tabs = [...row.querySelectorAll('button[data-go]')]; const i = tabs.indexOf(e.target); const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; e.preventDefault(); show(next.dataset.go); (document.querySelector('.lhi .bar button.on[data-go="' + next.dataset.go + '"]') || next).focus(); });
 $('f-by').addEventListener('change', (e) => { S.by = e.target.value; draw(); }); $('f-mhmetric').addEventListener('change', draw);
 $('g-more').addEventListener('click', () => { GC.open = !GC.open; draw(); });
 document.querySelectorAll('#secnav button').forEach((b) => b.addEventListener('click', () => { S.sector = b.dataset.secGo; if (S.sector) { S.type = ''; $('f-type').value = ''; } draw(); toTop(); }));
@@ -1699,19 +1678,17 @@ $('f-toggle').addEventListener('click', (e) => { e.stopPropagation(); toggleFilt
 document.addEventListener('click', (e) => { if (!$('filters').hidden && !e.target.closest('#filters')) toggleFilters(false); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleFilters(false); });
 $('f-year').addEventListener('change', (e) => { S.year = e.target.value; draw(); });
-$('f-country').addEventListener('change', (e) => { S.country = e.target.value; draw(); });
+$('f-country').addEventListener('change', (e) => { if (S.page === 'overview') { OV.country = e.target.value; OV.place = ''; } else S.country = e.target.value; draw(); });
 $('f-cat').addEventListener('change', (e) => { S.cat = e.target.value; draw(); });
 $('f-src').addEventListener('change', (e) => { S.src = e.target.value; draw(); });
-$('f-metric').addEventListener('change', draw);
 $('f-secmetric').addEventListener('change', draw);
 
-$('f-inmetric').addEventListener('change', draw);
-$('f-gsector').addEventListener('change', (e) => { S.gsector = e.target.value; draw(); });
+$('f-gsector').addEventListener('change', (e) => { if (S.page === 'overview') OV.sector = e.target.value; else S.gsector = e.target.value; draw(); });
 document.querySelector('.lhi').addEventListener('click', (e) => { const pc = e.target.closest('[data-code]'); const td = e.target.closest('td.code'); if (!pc && !td) return; const code = pc ? pc.dataset.code : (PLABEL.back && PLABEL.back.get(td.textContent.trim())) || td.textContent.trim(); const p = (rowsOf('overview') || []).find((x) => x.code === code); if (p) openProject(p); });
 $('f-species').addEventListener('change', (e) => { S.species = e.target.value; draw(); });
-$('f-org').addEventListener('change', (e) => { S.org = e.target.value; draw(); });
-$('f-type').addEventListener('change', (e) => { S.type = e.target.value; draw(); });
-$('f-clear').addEventListener('click', () => { if (S.page === 'portfolio') S.gsector = ''; else S.year = ''; S.country = ''; S.org = ''; S.type = ''; $('f-year').value = ''; $('f-country').value = ''; draw(); });
+$('f-org').addEventListener('change', (e) => { if (S.page === 'overview') OV.org = e.target.value; else S.org = e.target.value; draw(); });
+$('f-type').addEventListener('change', (e) => { if (S.page === 'overview') OV.kind = e.target.value; else S.type = e.target.value; draw(); });
+$('f-clear').addEventListener('click', () => { if (S.page === 'overview') { Object.assign(OV, { sector: '', kind: '', place: '', country: '', org: '' }); draw(); return; } if (S.page === 'portfolio') S.gsector = ''; else S.year = ''; S.country = ''; S.org = ''; S.type = ''; $('f-year').value = ''; $('f-country').value = ''; draw(); });
 
 $('lg-g-run').style.background = dash.colors[0]; $('lg-g-past').style.background = dash.colors[0];
 const PAGE_DEPS = { overview: ['portfolio_now', 'overview', 'overview_facts', 'sector_list', 'type_list'], all: ['dist', 'monthly', 'item_rows', 'sector_list'], inkind: ['dist', 'monthly', 'item_rows', 'overview'], integration: ['dist', 'monthly', 'item_rows', 'client_origins', 'overview'], livestock: ['dist', 'item_rows', 'monthly', 'survey_rows', 'registry_rows', 'overview', 'recipient_types'], health: ['monthly', 'dist', 'item_rows', 'camp_months', 'mhpss_scores', 'overview'], portfolio: ['overview', 'active_projects', 'reporting_matrix', 'recent_reports', 'grant_rows', 'monitoring', 'narratives', 'visit_summaries', 'visit_team', 'project_points'] };
