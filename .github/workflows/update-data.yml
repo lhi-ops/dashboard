@@ -1,69 +1,63 @@
 name: Update dashboard data
 
-# Runs every night, and whenever the page or the import script changes.
-# It can also be started by hand: Actions → Update dashboard data → Run workflow.
+# Every night, and on every change to the page or the import: read LHI 1.0, write docs/data.json, publish docs/ on GitHub Pages.
+# If the import fails or a source does not look as the page expects, the last good docs/data.json stays and the run is marked failed.
 on:
   schedule:
-    - cron: "17 2 * * *"   # 02:17 UTC every day
-  workflow_dispatch:
-    inputs:
-      inspect:
-        description: "Only list each form's field names (no values). Publishes nothing."
-        type: boolean
-        default: false
+    - cron: "17 2 * * *"
   push:
     branches: [main]
-    paths: ["docs/index.html", "scripts/**", ".github/workflows/update-data.yml"]
+    paths: ["docs/**", "scripts/**", ".github/workflows/update-data.yml"]
+  workflow_dispatch:
 
 permissions:
-  contents: write   # to record the time and row counts of each run
-  pages: write      # to publish the page
+  contents: write
+  pages: write
   id-token: write
 
 concurrency:
-  group: update-dashboard-data
+  group: pages
   cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Import from ActivityInfo (personal data is dropped here)
-        env:
-          ACTIVITYINFO_TOKEN: ${{ secrets.ACTIVITYINFO_TOKEN }}
-          INSPECT: ${{ inputs.inspect && 'true' || 'false' }}
-          INCLUDE_NARRATIVES: ${{ vars.INCLUDE_NARRATIVES || 'false' }}
-          STATUS_OUT: status/last-run.json
-        run: node scripts/fetch-data.mjs
-
-      - name: Record the run (time and row counts only)
-        if: ${{ !inputs.inspect }}
-        run: |
-          git config user.name "lhi-dashboard-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add status/last-run.json
-          git diff --cached --quiet || git commit -m "Dashboard data refreshed"
-          git push
-
-      - name: Package the page with its fresh data
-        if: ${{ !inputs.inspect }}
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: docs
-
-  deploy:
-    if: ${{ !inputs.inspect }}
-    needs: build
+  update:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - id: deployment
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check the import script
+        run: node scripts/fetch-data.mjs --selftest
+      - name: Import from ActivityInfo
+        id: import
+        continue-on-error: true
+        env:
+          ACTIVITYINFO_TOKEN: ${{ secrets.ACTIVITYINFO_TOKEN }}
+          AI_DATABASE: ${{ vars.AI_DATABASE }}
+          INCLUDE_NARRATIVES: ${{ vars.INCLUDE_NARRATIVES }}
+          INCLUDE_TEAM: ${{ vars.INCLUDE_TEAM }}
+          STRICT: ${{ vars.STRICT }}
+        run: node scripts/fetch-data.mjs
+      - name: Keep the new data file
+        if: steps.import.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data.json
+          git diff --cached --quiet || git commit -m "Dashboard data $(date -u +%Y-%m-%d)"
+          git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: deploy
         uses: actions/deploy-pages@v4
+      - name: Report a failed import
+        if: steps.import.outcome != 'success'
+        run: |
+          echo "The import did not finish. The page still shows the last good data. See the step 'Import from ActivityInfo' above."
+          exit 1
