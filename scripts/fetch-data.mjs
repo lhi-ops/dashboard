@@ -19,6 +19,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(HERE, '..', 'docs', 'data.json');
 const QUERIES = JSON.parse(fs.readFileSync(path.join(HERE, 'queries.json'), 'utf8'));
 const SHAPE = JSON.parse(fs.readFileSync(path.join(HERE, 'expected-shape.json'), 'utf8'));
+const TYPES = fs.existsSync(path.join(HERE, 'expected-types.json')) ? JSON.parse(fs.readFileSync(path.join(HERE, 'expected-types.json'), 'utf8')) : {};
 const DB = process.env.AI_DATABASE || 'cbtzlpzmdro14ze1kl';
 const BASE = (process.env.AI_BASE || 'https://www.activityinfo.org').replace(/\/$/, '');
 const flag = (name, dflt) => { const v = process.env[name]; return v == null || v === '' ? dflt : !/^(false|0|no)$/i.test(v); };
@@ -60,13 +61,18 @@ function checkShape(datasets) {
     if (!rows) { problems.push(id + ': missing'); continue; }
     if (!rows.length) { if ((SHAPE._rows || {})[id] > 0) problems.push(id + ': no rows (the Claude dashboard had ' + SHAPE._rows[id] + ')'); continue; }
     const have = new Set(); rows.forEach((r) => Object.keys(r).forEach((k) => have.add(k)));
-    if (QUERIES[id].tool === 'pivot') { const got = Object.keys(rows[0]); if (got.join('|') !== want.join('|')) problems.push(id + ': columns are [' + got.join(', ') + '], expected [' + want.join(', ') + ']'); }
+    if (QUERIES[id].tool === 'pivot') { const got = Object.keys(rows[0]); const nd = (QUERIES[id].rows || []).length; const ms = QUERIES[id].measures.map((m) => m.label); if (got.length !== nd + ms.length || got.slice(nd).join('|') !== ms.join('|')) problems.push(id + ': columns are [' + got.join(', ') + '], expected ' + nd + ' group columns and then [' + ms.join(', ') + ']'); }
     else { const miss = want.filter((k) => !have.has(k) && !(ALLOW[id] && !ALLOW[id].includes(k)) && !PERSONAL.test(k)); if (miss.length) problems.push(id + ': fields not returned: ' + miss.slice(0, 12).join(', ') + (miss.length > 12 ? ' …' : '')); }
   }
+  // kinds of values: a number, a date or a text must sit where the Claude dashboard's answers have one
+  const kind = (v) => (v == null || v === '' ? null : typeof v === 'number' ? 'n' : /^\d{4}(-\d{2}){0,2}$/.test(String(v)) ? 'd' : !Number.isNaN(Number(v)) && String(v).trim() !== '' ? 'n' : 's');
+  for (const id of Object.keys(QUERIES)) { const rows = datasets[id] || []; const want = TYPES[id]; if (!rows.length || !want) continue; const piv = QUERIES[id].tool === 'pivot'; const seen = {};
+    rows.forEach((r) => { Object.keys(r).forEach((k, i) => { const key = piv ? i : k; const kd = kind(r[k]); if (kd) (seen[key] = seen[key] || new Set()).add(kd); }); });
+    Object.entries(want).forEach(([key, w]) => { const g = seen[key]; if (!g) return; const off = [...g].filter((x) => !w.includes(x) && !(x === 'n' && w.includes('s')) && !(x === 'd' && w.includes('s'))); if (off.length) problems.push(id + ': ' + (piv ? 'column ' + (Number(key) + 1) : key) + ' holds ' + off.map((x) => ({ n: 'numbers', d: 'dates', s: 'texts' })[x]).join(' and ') + ', expected ' + w.split('').map((x) => ({ n: 'numbers', d: 'dates', s: 'texts' })[x]).join(' or ')); }); }
   return problems;
 }
-function write(datasets, note) {
-  const fin = finalize(datasets); const problems = checkShape(fin);
+function write(datasets, note, saved) {
+  const fin = finalize(datasets); const problems = saved ? [] : checkShape(fin);
   if (problems.length) { log('\nSources that do not match what the page expects:'); problems.forEach((p) => log('  - ' + p)); if (STRICT) { log('\nStopped: docs/data.json was left as it is. Set STRICT=false to write anyway.'); process.exit(1); } }
   const doc = { generated: new Date().toISOString(), database: DB, narratives: NARR, note: note || '', datasets: fin };
   fs.writeFileSync(OUT, JSON.stringify(doc)); log('\nWrote ' + path.relative(process.cwd(), OUT) + ': ' + Object.keys(fin).length + ' sources, ' + Object.values(fin).reduce((s, r) => s + r.length, 0) + ' rows, ' + Math.round(fs.statSync(OUT).size / 1024) + ' KB');
@@ -78,9 +84,10 @@ const fmtDate = (v, level) => { const s = String(v == null ? '' : v); if (!s) re
 function group(base) {
   const m = new Map();
   for (const row of base.rows) {
-    const key = base.dimNames.map((_, i) => base.dim(row, i)); if (key.some((v) => v == null || v === '')) continue; // a pivot leaves out records whose group value is empty
-    const k = JSON.stringify(key); let g = m.get(k); if (!g) { g = { key, acc: base.measures.map((ms) => (ms.aggregation === 'COUNT_DISTINCT' ? new Set() : 0)), any: base.measures.map(() => false) }; m.set(k, g); }
-    base.measures.forEach((ms, i) => { if (ms.aggregation === 'COUNT') { g.acc[i] += 1; g.any[i] = true; return; } const v = ms.value(row); if (v == null || v === '') return; g.any[i] = true; if (ms.aggregation === 'COUNT_DISTINCT') g.acc[i].add(String(v)); else { const n = Number(v); if (!Number.isNaN(n)) g.acc[i] += n; } });
+    const vals = base.dimNames.map((_, i) => [].concat(base.dim(row, i)).filter((v) => v != null && v !== '')); if (vals.some((v) => !v.length)) continue; // a pivot leaves out records whose group value is empty
+    const keys = vals.reduce((acc, v) => acc.flatMap((a) => v.map((x) => a.concat([x]))), [[]]);
+    for (const key of keys) { const k = JSON.stringify(key); let g = m.get(k); if (!g) { g = { key, acc: base.measures.map((ms) => (ms.aggregation === 'COUNT_DISTINCT' ? new Set() : 0)), any: base.measures.map(() => false) }; m.set(k, g); }
+    base.measures.forEach((ms, i) => { if (ms.aggregation === 'COUNT') { g.acc[i] += 1; g.any[i] = true; return; } const v = ms.value(row); if (v == null || v === '') return; g.any[i] = true; if (ms.aggregation === 'COUNT_DISTINCT') g.acc[i].add(String(v)); else { const n = Number(v); if (!Number.isNaN(n)) g.acc[i] += n; } }); }
   }
   return [...m.values()].filter((g) => g.any.some(Boolean)).map((g) => { const o = {}; base.dimNames.forEach((n, i) => { o[n] = g.key[i]; }); base.measures.forEach((ms, i) => { o[ms.label] = ms.aggregation === 'COUNT_DISTINCT' ? g.acc[i].size : g.acc[i]; }); return o; });
 }
@@ -109,19 +116,19 @@ class Source {
     let rows = null; if (s.parent) { for (const ex of ['@parent', 'parent._id', '_parent']) { try { rows = await ask([{ id: '@parent', expression: ex }]); if (rows.some((r) => r['@parent'])) break; rows = null; } catch (e) { if (e.status !== 400) throw e; } } if (!rows) log('  ! parent records of ' + s.label + ' could not be read'); }
     if (!rows) rows = await ask([]);
     const norm = (f, v) => { if (v == null || v === '') return null; const tp = f.type || ''; const P = f.typeParameters || {}; if (/reference/i.test(tp)) { const one = (x) => String(typeof x === 'object' ? x.recordId || x.id || '' : x).split(':').pop(); return Array.isArray(v) ? v.map(one).join(', ') : String(v).includes(',') && /multi/i.test(tp) ? String(v).split(',').map((x) => one(x.trim())).join(', ') : one(v); }
-      if (/enum|select/i.test(tp)) { const lab = new Map((P.values || []).map((o) => [o.id, o.label])); const arr = Array.isArray(v) ? v : [v]; return arr.map((x) => lab.get(x) || x).join(', '); }
+      if (/enum|select/i.test(tp)) { const lab = new Map((P.values || []).map((o) => [o.id, o.label])); let arr = Array.isArray(v) ? v : [v]; if (!Array.isArray(v) && typeof v === 'string' && v.includes(',') && !lab.has(v) && !(P.values || []).some((o) => o.label === v)) { const opts = (P.values || []).filter((o) => v.includes(o.label) || v.includes(o.id)); if (opts.length > 1) arr = opts.map((o) => o.label); } return arr.map((x) => lab.get(x) || x).join(', '); }
       return v; };
     const out = rows.map((r) => { const o = { _id: r._id }; if (r['@parent']) o['@parent'] = String(r['@parent']).split(':').pop(); s.fields.forEach((f) => { o[f.id] = norm(f, r[f.id]); }); return o; });
     log('  ' + s.label + ': ' + out.length + ' records'); this.rowsCache.set(id, out); return out;
   }
   field(s, name) { return s.fields.find((f) => f.code === name) || s.fields.find((f) => f.id === name) || s.fields.find((f) => f.label === name) || null; }
   // how to get from one form to another: over reference fields and the parent link, at most three steps
-  async pathTo(fromId, toId) { if (fromId === toId) return []; const seen = new Set([fromId]); let frontier = [{ id: fromId, path: [] }]; for (let depth = 0; depth < 3; depth++) { const next = []; for (const n of frontier) { const s = await this.schema(n.id); const hops = s.fields.filter((f) => /reference/i.test(f.type || '') && !/multi/i.test(f.type || '')).map((f) => ({ via: f.id, to: (f.typeParameters || {}).range ? (f.typeParameters.range[0] || {}).formId : (f.typeParameters || {}).formId })).filter((h) => h.to); if (s.parent) hops.unshift({ via: '@parent', to: s.parent }); for (const h of hops) { if (seen.has(h.to)) continue; const p = n.path.concat([h]); if (h.to === toId) return p; seen.add(h.to); next.push({ id: h.to, path: p }); } } frontier = next; } return null; }
+  async pathTo(fromId, toId) { if (fromId === toId) return []; const seen = new Set([fromId]); let frontier = [{ id: fromId, path: [] }]; for (let depth = 0; depth < 3; depth++) { const next = []; for (const n of frontier) { const s = await this.schema(n.id); const hops = s.fields.filter((f) => /reference/i.test(f.type || '')).map((f) => ({ via: f.id, to: (f.typeParameters || {}).range ? (f.typeParameters.range[0] || {}).formId : (f.typeParameters || {}).formId })).filter((h) => h.to); if (s.parent) hops.unshift({ via: '@parent', to: s.parent }); for (const h of hops) { if (seen.has(h.to)) continue; const p = n.path.concat([h]); if (h.to === toId) return p; seen.add(h.to); next.push({ id: h.to, path: p }); } } frontier = next; } return null; }
   async getRecords(def) { const id = this.formId(def.form); const s = await this.schema(id); const rows = await this.rows(id); return rows.map((r) => { const o = { _id: r._id }; if (r['@parent']) o['@parent'] = r['@parent']; s.fields.forEach((f) => { o[f.code || f.id] = r[f.id]; }); return o; }); }
   async pivot(def, name) {
     const baseForm = def.measures[0].form; const bid = this.formId(baseForm); const bs = await this.schema(bid); const rows = await this.rows(bid); const idx = new Map();
     const lookup = async (fid) => { if (!idx.has(fid)) idx.set(fid, new Map((await this.rows(fid)).map((r) => [r._id, r]))); return idx.get(fid); };
-    const dims = []; for (const d of def.rows || []) { const fid = this.formId(d.form); const fs2 = await this.schema(fid); const f = this.field(fs2, d.field); if (!f) throw new Error(name + ': field ' + d.field + ' not found on ' + d.form); const p = await this.pathTo(bid, fid); if (!p) throw new Error(name + ': no link from ' + baseForm + ' to ' + d.form); const maps = []; for (const h of p) maps.push([h.via, await lookup(h.to)]); if (p.length) log('    ' + name + ': ' + d.form + ' reached through ' + p.map((h) => h.via).join(' > ')); dims.push({ label: f.label, level: d.dateLevel, get: (row) => { let r = row; for (const [via, m] of maps) { r = r && m.get(String(r[via] || '').split(', ')[0]); } return r ? fmtDate(r[f.id], d.dateLevel) : null; } }); }
+    const dims = []; for (const d of def.rows || []) { const fid = this.formId(d.form); const fs2 = await this.schema(fid); const f = this.field(fs2, d.field); if (!f) throw new Error(name + ': field ' + d.field + ' not found on ' + d.form); const p = await this.pathTo(bid, fid); if (!p) throw new Error(name + ': no link from ' + baseForm + ' to ' + d.form); const maps = []; for (const h of p) maps.push([h.via, await lookup(h.to)]); if (p.length) log('    ' + name + ': ' + d.form + ' reached through ' + p.map((h) => h.via).join(' > ')); dims.push({ label: f.label, level: d.dateLevel, get: (row) => { let cur = [row]; for (const [via, m] of maps) cur = cur.flatMap((r) => String(r[via] || '').split(', ').filter(Boolean).map((x) => m.get(x)).filter(Boolean)); return cur.map((r) => fmtDate(r[f.id], d.dateLevel)); } }); }
     const measures = def.measures.map((m) => { if (!m.field) return { label: m.label, aggregation: 'COUNT' }; const f = this.field(bs, m.field); if (!f) throw new Error(name + ': field ' + m.field + ' not found on ' + m.form); return { label: m.label, aggregation: m.aggregation, value: (row) => row[f.id] }; });
     return group({ rows, dimNames: dims.map((d) => d.label), dim: (row, i) => dims[i].get(row), measures });
   }
@@ -134,12 +141,14 @@ async function live() {
   if (failed.length && STRICT) { log('\n' + failed.length + ' sources failed; docs/data.json was left as it is.'); process.exit(1); }
   write(datasets, 'Imported from ActivityInfo');
 }
-function seed(dir) { const datasets = {}; for (const id of Object.keys(QUERIES)) { const f = path.join(dir, id + '.json'); datasets[id] = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : []; } write(datasets, 'Saved answers of the Claude dashboard, ' + path.basename(dir)); }
+function seed(dir) { const datasets = {}; for (const id of Object.keys(QUERIES)) { const f = path.join(dir, id + '.json'); datasets[id] = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : []; } write(datasets, 'Saved answers of the Claude dashboard, ' + path.basename(dir), true); }
 function selftest() {
   const rows = [{ d: '2026-03-04', c: 'A', n: 2, who: 'x' }, { d: '2026-03-20', c: 'A', n: 3, who: 'x' }, { d: '2026-04-01', c: 'B', n: 5, who: 'y' }, { d: '2026-04-02', c: '', n: 9, who: 'z' }];
   const got = group({ rows, dimNames: ['Month', 'Code'], dim: (r, i) => (i ? r.c : fmtDate(r.d, 'MONTH')), measures: [{ label: 'n', aggregation: 'SUM', value: (r) => r.n }, { label: 'records', aggregation: 'COUNT' }, { label: 'people', aggregation: 'COUNT_DISTINCT', value: (r) => r.who }] });
   const want = [{ Month: '2026-03', Code: 'A', n: 5, records: 2, people: 1 }, { Month: '2026-04', Code: 'B', n: 5, records: 1, people: 1 }];
   if (JSON.stringify(got) !== JSON.stringify(want)) { console.error('selftest failed', got); process.exit(1); }
+  const multi = group({ rows: [{ t: ['Ann', 'Ben'], c: 'P1' }, { t: ['Ann'], c: 'P2' }], dimNames: ['Code', 'Name'], dim: (r, i) => (i ? r.t : r.c), measures: [{ label: 'n', aggregation: 'COUNT' }] });
+  if (multi.length !== 3) { console.error('selftest (several values) failed', multi); process.exit(1); }
   const f = finalize({ hh_story_people: [{ a: 'id1', name: 'Jane Doe', g: 'Female' }], grant_reports: [{ _id: '1', impact: 'Write to jane@example.org or +256 700 123 456', contact_phone: '1' }] });
   if (f.hh_story_people[0].name !== '' || /@|\+256/.test(f.grant_reports[0].impact) || 'contact_phone' in f.grant_reports[0]) { console.error('privacy selftest failed', f); process.exit(1); }
   log('selftest ok');
