@@ -66,13 +66,18 @@ function checkShape(datasets) {
   }
   // kinds of values: a number, a date or a text must sit where the Claude dashboard's answers have one
   const kind = (v) => (v == null || v === '' ? null : typeof v === 'number' ? 'n' : /^\d{4}(-\d{2}){0,2}$/.test(String(v)) ? 'd' : !Number.isNaN(Number(v)) && String(v).trim() !== '' ? 'n' : 's');
-  for (const id of Object.keys(QUERIES)) { const rows = datasets[id] || []; const want = TYPES[id]; if (!rows.length || !want) continue; const piv = QUERIES[id].tool === 'pivot'; const seen = {};
-    rows.forEach((r) => { Object.keys(r).forEach((k, i) => { const key = piv ? i : k; const kd = kind(r[k]); if (kd) (seen[key] = seen[key] || new Set()).add(kd); }); });
-    Object.entries(want).forEach(([key, w]) => { const g = seen[key]; if (!g) return; const off = [...g].filter((x) => !w.includes(x) && !(x === 'n' && w.includes('s')) && !(x === 'd' && w.includes('s'))); if (off.length) problems.push(id + ': ' + (piv ? 'column ' + (Number(key) + 1) : key) + ' holds ' + off.map((x) => ({ n: 'numbers', d: 'dates', s: 'texts' })[x]).join(' and ') + ', expected ' + w.split('').map((x) => ({ n: 'numbers', d: 'dates', s: 'texts' })[x]).join(' or ')); }); }
+  for (const id of Object.keys(QUERIES)) { const rows = datasets[id] || []; if (!rows.length) continue; const what = (x) => ({ n: 'numbers', d: 'dates', s: 'texts' })[x];
+    if (QUERIES[id].tool === 'pivot') { // totals must be numbers; a group field asked by day, month or year must be a date (group columns are not compared by position: their order and labels can differ)
+      const ks = Object.keys(rows[0]); const dims = QUERIES[id].rows || []; const bad = new Set();
+      rows.forEach((r) => { ks.forEach((k, i) => { const kd = kind(r[k]); if (!kd) return; if (i >= dims.length ? kd === 's' : dims[i].dateLevel && kd !== 'd') bad.add(k + ' holds ' + what(kd)); }); });
+      bad.forEach((b) => problems.push(id + ': ' + b)); continue; }
+    const want = TYPES[id]; if (!want) continue; const seen = {};
+    rows.forEach((r) => { Object.keys(r).forEach((k) => { const kd = kind(r[k]); if (kd) (seen[k] = seen[k] || new Set()).add(kd); }); });
+    Object.entries(want).forEach(([key, w]) => { const g = seen[key]; if (!g) return; const off = [...g].filter((x) => !w.includes(x) && !(x !== 's' && w.includes('s'))); if (off.length) problems.push(id + ': ' + key + ' holds ' + off.map(what).join(' and ') + ', expected ' + w.split('').map(what).join(' or ')); }); }
   return problems;
 }
 function write(datasets, note, saved) {
-  const fin = finalize(datasets); const problems = saved ? [] : checkShape(fin);
+  const fin = finalize(datasets); const problems = saved && !process.env.CHECK_SAVED ? [] : checkShape(fin);
   if (problems.length) { log('\nSources that do not match what the page expects:'); problems.forEach((p) => log('  - ' + p)); if (STRICT) { log('\nStopped: docs/data.json was left as it is. Set STRICT=false to write anyway.'); process.exit(1); } }
   const doc = { generated: new Date().toISOString(), database: DB, narratives: NARR, note: note || '', datasets: fin };
   fs.writeFileSync(OUT, JSON.stringify(doc)); log('\nWrote ' + path.relative(process.cwd(), OUT) + ': ' + Object.keys(fin).length + ' sources, ' + Object.values(fin).reduce((s, r) => s + r.length, 0) + ' rows, ' + Math.round(fs.statSync(OUT).size / 1024) + ' KB');
