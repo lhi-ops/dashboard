@@ -1,16 +1,16 @@
 # LHI | Operations on GitHub Pages
 
-The GitHub copy of the Claude dashboard "LHI | Operations" (dashboard version 163, Dec 17, 2026). It reads LHI 1.0 and changes nothing there.
+The GitHub copy of the Claude dashboard "LHI | Operations" (dashboard version 179, Dec 18, 2026). It reads LHI 1.0 and changes nothing there.
 
 ## What is in here
 
 | File | What it is |
 |---|---|
 | `docs/index.html` | The dashboard page, with a small stand-in for the Claude dashboard runtime. It reads `docs/data.json`. |
-| `docs/data.json` | The data. This package ships the reading of Dec 17, 2026, so the page works at once. The nightly import replaces it. |
+| `docs/data.json` | The data. This package ships the nightly reading of Dec 18, 2026 with the client counts per project added, so the page works at once. The nightly import replaces it. |
 | `docs/d3.min.js`, `docs/favicon.png`, `docs/apple-touch-icon.png` | The chart library (d3 7.9, ISC license) and the tab icons. |
 | `scripts/fetch-data.mjs` | The nightly import from ActivityInfo. |
-| `scripts/queries.json` | The page's 48 sources, copied from the Claude dashboard's stored queries. |
+| `scripts/queries.json` | The page's 50 sources, copied from the Claude dashboard's stored queries. |
 | `scripts/expected-shape.json` | The columns each source must have; the import checks itself against it. |
 | `.github/workflows/update-data.yml` | Runs the import every night and on every change, and publishes `docs/`. |
 | `tools/build_page.py` | Makes `docs/index.html` from the dashboard page source. |
@@ -22,11 +22,11 @@ The GitHub copy of the Claude dashboard "LHI | Operations" (dashboard version 16
 3. Settings → Pages → Source: "GitHub Actions". Settings → Actions → General → Workflow permissions: "Read and write" (the workflow saves each night's data file).
 4. The secret `ACTIVITYINFO_TOKEN` (Settings → Secrets and variables → Actions) stays as it is: a read-only API token of a user who can read LHI 1.0.
 
-The page shows the Dec 17 data straight away. Then run the workflow once by hand (Actions → Update dashboard data → Run workflow) and read the next section.
+The page shows the shipped data straight away. The upload starts the import by itself (Actions → Update dashboard data); read the next section if that run fails.
 
-## The first run of the new import: what to expect
+## When an import run fails
 
-The import was rewritten for the grant structure (48 sources, 29 forms). It could not be run against the live ActivityInfo API when it was written: only its grouping and privacy steps were tested, and the page was tested on the Dec 17 data. So the first run may stop. That is by design:
+The import reads 50 sources and has run nightly against LHI 1.0 since Dec 17, 2026. Two sources were added and one changed on Dec 18 (client counts per project: `clients`, `client_who`, `client_gender`); they use the same steps as the others but had not run live when this package was made. A run may stop, by design:
 
 - Before writing anything, the import compares every source with the columns the page expects. If one differs, or a source fails, it lists them in the log and stops. `docs/data.json` stays as it was and the page keeps working on the last good data. The run shows as failed.
 - Send the log of the step "Import from ActivityInfo" to the dashboard chat. The usual causes are small: how the API names a field, how it returns a reference or a multiple choice, or which path the import took between two forms (it logs each path it takes, e.g. "Grant reached through …").

@@ -49,6 +49,26 @@
    }
   ]
  },
+ "client_gender": {
+  "tool": "pivot",
+  "measures": [
+   {
+    "aggregation": "COUNT",
+    "form": "Client",
+    "label": "clients"
+   }
+  ],
+  "rows": [
+   {
+    "field": "project_code",
+    "form": "Project"
+   },
+   {
+    "field": "hohh_gender",
+    "form": "Client"
+   }
+  ]
+ },
  "client_months": {
   "tool": "pivot",
   "measures": [
@@ -96,6 +116,70 @@
    }
   ]
  },
+ "client_who": {
+  "tool": "pivot",
+  "measures": [
+   {
+    "aggregation": "COUNT",
+    "form": "Client",
+    "label": "clients"
+   },
+   {
+    "aggregation": "SUM",
+    "field": "hh_members",
+    "form": "Client",
+    "label": "members"
+   },
+   {
+    "aggregation": "SUM",
+    "field": "hh_adult_n",
+    "form": "Client",
+    "label": "adults"
+   },
+   {
+    "aggregation": "SUM",
+    "field": "hh_minor_n",
+    "form": "Client",
+    "label": "minors"
+   },
+   {
+    "aggregation": "SUM",
+    "field": "hh_box_n",
+    "form": "Client",
+    "label": "boxed"
+   },
+   {
+    "aggregation": "SUM",
+    "field": "hh_f_18_59",
+    "form": "Client",
+    "label": "f_18_59"
+   },
+   {
+    "aggregation": "SUM",
+    "field": "hh_m_18_59",
+    "form": "Client",
+    "label": "m_18_59"
+   },
+   {
+    "aggregation": "SUM",
+    "field": "hh_f_60",
+    "form": "Client",
+    "label": "f_60"
+   },
+   {
+    "aggregation": "SUM",
+    "field": "hh_m_60",
+    "form": "Client",
+    "label": "m_60"
+   }
+  ],
+  "rows": [
+   {
+    "field": "project_code",
+    "form": "Project"
+   }
+  ]
+ },
  "clients": {
   "tool": "pivot",
   "measures": [
@@ -124,6 +208,10 @@
    }
   ],
   "rows": [
+   {
+    "field": "project_code",
+    "form": "Project"
+   },
    {
     "field": "country_name",
     "form": "Country"

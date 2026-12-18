@@ -2,9 +2,11 @@
 "_rows": {
 "camp": 123,
 "camp_n": 3,
+"client_gender": 3,
 "client_months": 266,
 "client_sizes": 46,
-"clients": 23,
+"client_who": 3,
+"clients": 29,
 "dist_grant": 6281,
 "dist_kinds": 6281,
 "dist_loc": 6281,
@@ -60,6 +62,11 @@
 "Grant code",
 "n"
 ],
+"client_gender": [
+"Code",
+"Gender",
+"clients"
+],
 "client_months": [
 "Grant",
 "Date",
@@ -71,7 +78,20 @@
 "People in Household",
 "clients"
 ],
+"client_who": [
+"Code",
+"clients",
+"members",
+"adults",
+"minors",
+"boxed",
+"f_18_59",
+"m_18_59",
+"f_60",
+"m_60"
+],
 "clients": [
+"Code",
 "Name",
 "clients",
 "members",
