@@ -1,6 +1,6 @@
 # LHI | Operations on GitHub Pages
 
-The GitHub copy of the Claude dashboard "LHI | Operations" (dashboard version 179, Dec 18, 2026). It reads LHI 1.0 and changes nothing there.
+The GitHub copy of the Claude dashboard "LHI | Operations" (dashboard version 187, Dec 20, 2026). It reads LHI 1.0 and changes nothing there.
 
 ## What is in here
 
