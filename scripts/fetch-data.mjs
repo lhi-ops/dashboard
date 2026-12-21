@@ -34,7 +34,11 @@ const ALLOW = {
   hh_visits: ['_id', 'project', 'hh', 'grant_code', 'c51fknametbv1tif', 'c4cdmysmgvz7tr52', 'c23fn2rmgx7j3jn6', 'crjdlemmgx7ihkl5', 'c8lhqdbmgx7hxct4', 'covnjnwmhbhupx63'],
 };
 const NARRATIVE = { grant_reports: ['progress', 'impact', 'challenges', 'next_steps', 'r_review_note'], mon_summary: null, hh_visits: ['c4cdmysmgvz7tr52'] };
-const NAMES_OUT = { hh_story_people: 1, hh_visit_people: 1 }; // column position of the household name: beneficiary names never leave the import
+const NAMES_OUT = { hh_story_people: 1, hh_visit_people: 1 }; // column position of the household name: only the first name and the first letter of the last name leave the import (Roman, Dec 21, 2026)
+// the same rule as the dashboard's own nmShort: "Last, First" and an upper-case surname first are turned round; a name ending in a number stays as it is
+function nmShort(s) { s = String(s == null ? '' : s).trim().replace(/\s+/g, ' '); if (!s) return ''; const cap = (x) => (x.length > 1 && x === x.toUpperCase() ? x.charAt(0) + x.slice(1).toLowerCase() : x); let first; let last;
+  if (s.includes(',')) { const [a, b] = s.split(','); last = a.trim(); first = (b || '').trim().split(' ')[0]; } else { const w = s.split(' '); if (w.length === 1) return cap(w[0]); if (!/^\p{L}/u.test(w[w.length - 1])) return s; const up = (x) => x.length > 1 && x === x.toUpperCase() && /\p{Lu}/u.test(x); if (up(w[0]) && !up(w[w.length - 1])) { last = w[0]; first = w[1]; } else { first = w[0]; last = w[w.length - 1]; } }
+  return first ? cap(first) + (last ? ' ' + last.charAt(0).toUpperCase() + '.' : '') : cap(last); }
 const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi; const PHONE = /(?:\+|00)\d[\d\s().-]{7,}\d/g;
 const scrub = (v) => (typeof v === 'string' ? v.replace(EMAIL, '[e-mail removed]').replace(PHONE, '[number removed]') : v);
 function finalize(datasets) {
@@ -43,7 +47,7 @@ function finalize(datasets) {
     let rows = Array.isArray(rows0) ? rows0 : [];
     if (QUERIES[id] && QUERIES[id].tool === 'getRecords') rows = rows.map((r) => { const o = {}; for (const [k, v] of Object.entries(r)) { if (ALLOW[id] ? !ALLOW[id].includes(k) : PERSONAL.test(k) && !/^(_id|@parent)$/.test(k)) continue; o[k] = scrub(v); } return o; });
     else rows = rows.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, scrub(v)])));
-    if (NAMES_OUT[id] != null) rows = rows.map((r) => { const ks = Object.keys(r); const o = { ...r }; o[ks[NAMES_OUT[id]]] = ''; return o; });
+    if (NAMES_OUT[id] != null) rows = rows.map((r) => { const ks = Object.keys(r); const o = { ...r }; o[ks[NAMES_OUT[id]]] = nmShort(o[ks[NAMES_OUT[id]]]); return o; });
     if (id === 'mon_team' && !TEAM) rows = [];
     if (!NARR && id in NARRATIVE) rows = NARRATIVE[id] ? rows.map((r) => { const o = { ...r }; NARRATIVE[id].forEach((k) => { if (k in o) o[k] = ''; }); return o; }) : [];
     out[id] = rows;
@@ -152,10 +156,14 @@ function selftest() {
   const got = group({ rows, dimNames: ['Month', 'Code'], dim: (r, i) => (i ? r.c : fmtDate(r.d, 'MONTH')), measures: [{ label: 'n', aggregation: 'SUM', value: (r) => r.n }, { label: 'records', aggregation: 'COUNT' }, { label: 'people', aggregation: 'COUNT_DISTINCT', value: (r) => r.who }] });
   const want = [{ Month: '2026-03', Code: 'A', n: 5, records: 2, people: 1 }, { Month: '2026-04', Code: 'B', n: 5, records: 1, people: 1 }];
   if (JSON.stringify(got) !== JSON.stringify(want)) { console.error('selftest failed', got); process.exit(1); }
+  const nm = [['Amina Khalil', 'Amina K.'], ['KHALIL Amina', 'Amina K.'], ['Khalil, Amina Noor', 'Amina K.'], ['Amina K.', 'Amina K.'], ['amina', 'amina'], ['', '']].filter(([i, w]) => nmShort(i) !== w);
+  if (nm.length) { console.error('selftest (names) failed', nm); process.exit(1); }
+  const fin = finalize({ hh_story_people: [{ hh: 'c1', 'Name (First + Last)': 'Amina Khalil', Gender: 'Female', n: 1 }] }).hh_story_people[0];
+  if (fin['Name (First + Last)'] !== 'Amina K.') { console.error('selftest (name column) failed', fin); process.exit(1); }
   const multi = group({ rows: [{ t: ['Ann', 'Ben'], c: 'P1' }, { t: ['Ann'], c: 'P2' }], dimNames: ['Code', 'Name'], dim: (r, i) => (i ? r.t : r.c), measures: [{ label: 'n', aggregation: 'COUNT' }] });
   if (multi.length !== 3) { console.error('selftest (several values) failed', multi); process.exit(1); }
   const f = finalize({ hh_story_people: [{ a: 'id1', name: 'Jane Doe', g: 'Female' }], grant_reports: [{ _id: '1', impact: 'Write to jane@example.org or +256 700 123 456', contact_phone: '1' }] });
-  if (f.hh_story_people[0].name !== '' || /@|\+256/.test(f.grant_reports[0].impact) || 'contact_phone' in f.grant_reports[0]) { console.error('privacy selftest failed', f); process.exit(1); }
+  if (f.hh_story_people[0].name !== 'Jane D.' || /@|\+256/.test(f.grant_reports[0].impact) || 'contact_phone' in f.grant_reports[0]) { console.error('privacy selftest failed', f); process.exit(1); }
   log('selftest ok');
 }
 const a = process.argv.slice(2);

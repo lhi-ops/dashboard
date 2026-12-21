@@ -1,6 +1,6 @@
 # LHI | Operations on GitHub Pages
 
-The GitHub copy of the Claude dashboard "LHI | Operations" (dashboard version 187, Dec 20, 2026). It reads LHI 1.0 and changes nothing there.
+The GitHub copy of the Claude dashboard "LHI | Operations" (dashboard version 198, Dec 21, 2026). It reads LHI 1.0 and changes nothing there.
 
 ## What is in here
 
@@ -43,7 +43,7 @@ The import reads 50 sources and has run nightly against LHI 1.0 since Dec 17, 20
 
 ## What leaves ActivityInfo
 
-- Household names never do: the two sources that carry them are written with the name left empty, so the Outcomes page shows "Household" and a short id where the Claude dashboard shows a name. The "Open in the registry" link still works for people with access.
+- Household names leave the import only as first name and first letter of the last name ("Amina K."), the same form the Claude dashboard shows (Roman, Dec 21, 2026). The full name is never written to the data file. The "Open in the registry" link still works for people with access.
 - Household Survey and household monitoring visits keep an allow-list of fields. Whole-form sources (Project, Grant, Report, Organization, Location, Sector, Type) drop any field whose code looks personal (phone, e-mail, address, contact, bank, signature, photo).
 - E-mail addresses and phone numbers are removed from all texts. Names inside report texts and visit summaries stay, as decided on Dec 2, 2026. Team members of monitoring visits stay, as decided on Dec 3.
 - Case management comes as counts only (clients by country and household size), as in the Claude dashboard.
