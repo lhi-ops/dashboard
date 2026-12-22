@@ -6,6 +6,13 @@ src = open(sys.argv[1]).read(); out = sys.argv[2]
 css = re.search(r'<style>([\s\S]*?)</style>', src).group(1)
 script = re.search(r'<script>([\s\S]*)</script>', src).group(1)
 body = src[src.index('</style>') + 8: src.index('<script>')].strip()
+# wording that only fits the Claude dashboard
+def swap(s, a, b):
+    assert s.count(a) == 1, (s.count(a), a)
+    return s.replace(a, b)
+script = swap(script, 'Names show only to people with access to the registry in ActivityInfo.', 'Names are shortened to the first name and the first letter of the last name.')
+script = swap(script, 'In Claude, choose <b>Share</b> above the dashboard, <b>Export</b>, then <b>PDF</b>; in a browser, press', 'Press')
+body = swap(body, 'Names show only to people who can see the registry in ActivityInfo.', 'Names are shortened to the first name and the first letter of the last name.')
 assert body.startswith('<div class="lhi" id="top">') and body.endswith('</div>')
 
 LIGHT = """--color-fg: rgba(0,0,0,.9); --color-fg-muted: rgba(0,0,0,.47); --color-bg: #f9f9f9; --color-panel: #fff; --color-border-line: rgba(0,0,0,.08); --color-ok: #006c10; --color-warn: #895902; --color-bad: #a42528;
@@ -43,6 +50,7 @@ BASE = """
   @keyframes lhi-shimmer { to { background-position: -200% 0; } }
   @media (prefers-reduced-motion: reduce) { .dash-skeleton { animation: none; } }
   #stamp { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 2rem 0 0; line-height: 1.5; }
+  @media print { #stamp { display: none; } }
 """.replace('LIGHT', LIGHT).replace('DARK', DARK)
 
 MODE = "(function(){var h=document.documentElement;function s(){var t=h.getAttribute('data-theme');if(t==='light'||t==='dark'){h.setAttribute('data-mode',t)}else{h.removeAttribute('data-mode')}}s();if(typeof MutationObserver==='function'){new MutationObserver(s).observe(h,{attributes:true,attributeFilter:['data-theme']})}})();"
@@ -74,7 +82,7 @@ SHIM = r"""
   fetch('data.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('data.json: HTTP ' + r.status); return r.json(); }).then((json) => {
     if (!json.generated || !json.datasets || !Object.keys(json.datasets).length) throw new Error('data.json has no data yet. Run the "Update dashboard data" workflow once.');
     DATA = json;
-    document.getElementById('stamp').textContent = 'Data from ActivityInfo (LHI 1.0), updated ' + new Date(json.generated).toLocaleString('en-US', { dateStyle: 'long', timeStyle: 'short' }) + '. Reports and visit summaries are shown as written; household names, phone numbers and e-mail addresses are not part of this page or its data file.';
+    document.getElementById('stamp').textContent = 'Data from ActivityInfo (LHI 1.0), updated ' + new Date(json.generated).toLocaleString('en-US', { dateStyle: 'long', timeStyle: 'short' }) + '. Reports and visit summaries are shown as written. Household names are shortened (first name and first letter of the last name); phone numbers and e-mail addresses are not part of this page or its data file.';
     run();
   }).catch((e) => { failed = String(e.message || e); document.getElementById('stamp').textContent = 'The dashboard could not load its data: ' + failed; run(); });
 })();

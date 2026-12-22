@@ -1,16 +1,16 @@
 # LHI | Operations on GitHub Pages
 
-The GitHub copy of the Claude dashboard "LHI | Operations" (dashboard version 198, Dec 21, 2026). It reads LHI 1.0 and changes nothing there.
+The GitHub copy of the Claude dashboard "LHI | Operations" (dashboard version 202, Dec 22, 2026). It reads LHI 1.0 and changes nothing there.
 
 ## What is in here
 
 | File | What it is |
 |---|---|
 | `docs/index.html` | The dashboard page, with a small stand-in for the Claude dashboard runtime. It reads `docs/data.json`. |
-| `docs/data.json` | The data. This package ships the nightly reading of Dec 18, 2026 with the client counts per project added, so the page works at once. The nightly import replaces it. |
+| `docs/data.json` | The data. This package ships the nightly reading of Dec 22, 2026 with one household name corrected (see below), so the page works at once. The nightly import replaces it. |
 | `docs/d3.min.js`, `docs/favicon.png`, `docs/apple-touch-icon.png` | The chart library (d3 7.9, ISC license) and the tab icons. |
 | `scripts/fetch-data.mjs` | The nightly import from ActivityInfo. |
-| `scripts/queries.json` | The page's 50 sources, copied from the Claude dashboard's stored queries. |
+| `scripts/queries.json` | The page's 51 sources, copied from the Claude dashboard's stored queries. |
 | `scripts/expected-shape.json` | The columns each source must have; the import checks itself against it. |
 | `.github/workflows/update-data.yml` | Runs the import every night and on every change, and publishes `docs/`. |
 | `tools/build_page.py` | Makes `docs/index.html` from the dashboard page source. |
@@ -26,7 +26,7 @@ The page shows the shipped data straight away. The upload starts the import by i
 
 ## When an import run fails
 
-The import reads 50 sources and has run nightly against LHI 1.0 since Dec 17, 2026. Two sources were added and one changed on Dec 18 (client counts per project: `clients`, `client_who`, `client_gender`); they use the same steps as the others but had not run live when this package was made. A run may stop, by design:
+The import reads 51 sources and has run nightly against LHI 1.0 since Dec 17, 2026, last checked on Dec 22. This package changes no source; in the import script only the shortening of names changed. A run may stop, by design:
 
 - Before writing anything, the import compares every source with the columns the page expects. If one differs, or a source fails, it lists them in the log and stops. `docs/data.json` stays as it was and the page keeps working on the last good data. The run shows as failed.
 - Send the log of the step "Import from ActivityInfo" to the dashboard chat. The usual causes are small: how the API names a field, how it returns a reference or a multiple choice, or which path the import took between two forms (it logs each path it takes, e.g. "Grant reached through …").
@@ -43,7 +43,7 @@ The import reads 50 sources and has run nightly against LHI 1.0 since Dec 17, 20
 
 ## What leaves ActivityInfo
 
-- Household names leave the import only as first name and first letter of the last name ("Amina K."), the same form the Claude dashboard shows (Roman, Dec 21, 2026). The full name is never written to the data file. The "Open in the registry" link still works for people with access.
+- Household names leave the import only as first name and first letter of the last name ("Amina K."), the same form the Claude dashboard shows (Roman, Dec 21, 2026). The full name is never written to the data file. Until Dec 22 a name with a number after it ("… (2)") passed through unshortened; the script in this package shortens it too. The "Open in the registry" link still works for people with access.
 - Household Survey and household monitoring visits keep an allow-list of fields. Whole-form sources (Project, Grant, Report, Organization, Location, Sector, Type) drop any field whose code looks personal (phone, e-mail, address, contact, bank, signature, photo).
 - E-mail addresses and phone numbers are removed from all texts. Names inside report texts and visit summaries stay, as decided on Dec 2, 2026. Team members of monitoring visits stay, as decided on Dec 3.
 - Case management comes as counts only (clients by country and household size), as in the Claude dashboard.
