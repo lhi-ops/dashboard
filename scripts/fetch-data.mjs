@@ -3,7 +3,7 @@
 //
 // data.json holds, for each of the page's sources, the answer in the shape the Claude dashboard's connector gives it
 // (plain records for whole forms, grouped totals for pivots); the page's own loaders and calculations do the rest.
-// The 48 sources are defined in scripts/queries.json (copied from the Claude dashboard's stored queries).
+// The 53 sources are defined in scripts/queries.json (copied from the Claude dashboard's stored queries).
 //
 // Modes
 //   node scripts/fetch-data.mjs                 live import (needs ACTIVITYINFO_TOKEN)
@@ -35,9 +35,9 @@ const ALLOW = {
 };
 const NARRATIVE = { grant_reports: ['progress', 'impact', 'challenges', 'next_steps', 'r_review_note'], mon_summary: null, hh_visits: ['c4cdmysmgvz7tr52'] };
 const NAMES_OUT = { hh_story_people: 1, hh_visit_people: 1 }; // column position of the household name: only the first name and the first letter of the last name leave the import (Roman, Dec 21, 2026)
-// the same rule as the dashboard's own nmShort: "Last, First" and an upper-case surname first are turned round; a number at the end stays, the name before it is still shortened ("Amina Khalil (2)" becomes "Amina K. (2)")
+// the same rule as the dashboard's own nmShort: "Last, First" and an upper-case surname first are turned round; a number at the end stays, the name before it is still shortened ("Amina Khalil (2)" becomes "Amina K. (2)"); a single word of more than 14 letters is most likely two names typed together, so only its first letter leaves
 function nmShort(s) { s = String(s == null ? '' : s).trim().replace(/\s+/g, ' '); if (!s) return ''; { const m = /^(.*\p{L}\S*)\s+(\(?\d+\)?)$/u.exec(s); if (m) return (/[ ,]/.test(m[1]) ? nmShort(m[1]) : m[1]) + ' ' + m[2]; } const cap = (x) => (x.length > 1 && x === x.toUpperCase() ? x.charAt(0) + x.slice(1).toLowerCase() : x); let first; let last;
-  if (s.includes(',')) { const [a, b] = s.split(','); last = a.trim(); first = (b || '').trim().split(' ')[0]; } else { const w = s.split(' '); if (w.length === 1) return cap(w[0]); while (w.length > 1 && !/^\p{L}/u.test(w[w.length - 1])) w.pop(); if (w.length === 1) return cap(w[0]); const up = (x) => x.length > 1 && x === x.toUpperCase() && /\p{Lu}/u.test(x); if (up(w[0]) && !up(w[w.length - 1])) { last = w[0]; first = w[1]; } else { first = w[0]; last = w[w.length - 1]; } }
+  if (s.includes(',')) { const [a, b] = s.split(','); last = a.trim(); first = (b || '').trim().split(' ')[0]; } else { const w = s.split(' '); if (w.length === 1) return w[0].length > 14 ? w[0].charAt(0).toUpperCase() + '.' : cap(w[0]); while (w.length > 1 && !/^\p{L}/u.test(w[w.length - 1])) w.pop(); if (w.length === 1) return cap(w[0]); const up = (x) => x.length > 1 && x === x.toUpperCase() && /\p{Lu}/u.test(x); if (up(w[0]) && !up(w[w.length - 1])) { last = w[0]; first = w[1]; } else { first = w[0]; last = w[w.length - 1]; } }
   return first ? cap(first) + (last ? ' ' + last.charAt(0).toUpperCase() + '.' : '') : cap(last); }
 const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi; const PHONE = /(?:\+|00)\d[\d\s().-]{7,}\d/g;
 const scrub = (v) => (typeof v === 'string' ? v.replace(EMAIL, '[e-mail removed]').replace(PHONE, '[number removed]') : v);
@@ -156,7 +156,7 @@ function selftest() {
   const got = group({ rows, dimNames: ['Month', 'Code'], dim: (r, i) => (i ? r.c : fmtDate(r.d, 'MONTH')), measures: [{ label: 'n', aggregation: 'SUM', value: (r) => r.n }, { label: 'records', aggregation: 'COUNT' }, { label: 'people', aggregation: 'COUNT_DISTINCT', value: (r) => r.who }] });
   const want = [{ Month: '2026-03', Code: 'A', n: 5, records: 2, people: 1 }, { Month: '2026-04', Code: 'B', n: 5, records: 1, people: 1 }];
   if (JSON.stringify(got) !== JSON.stringify(want)) { console.error('selftest failed', got); process.exit(1); }
-  const nm = [['Amina Khalil', 'Amina K.'], ['KHALIL Amina', 'Amina K.'], ['Khalil, Amina Noor', 'Amina K.'], ['Amina K.', 'Amina K.'], ['amina', 'amina'], ['Amina Khalil (2)', 'Amina K. (2)'], ['KHALIL, Amina 3', 'Amina K. 3'], ['Amina Khalil (mother)', 'Amina K.'], ['Amina Khalil -', 'Amina K.'], ['Household 12', 'Household 12'], ['', '']].filter(([i, w]) => nmShort(i) !== w);
+  const nm = [['Amina Khalil', 'Amina K.'], ['KHALIL Amina', 'Amina K.'], ['Khalil, Amina Noor', 'Amina K.'], ['Amina K.', 'Amina K.'], ['amina', 'amina'], ['Aminakhalilhassan', 'A.'], ['Amina Khalil (2)', 'Amina K. (2)'], ['KHALIL, Amina 3', 'Amina K. 3'], ['Amina Khalil (mother)', 'Amina K.'], ['Amina Khalil -', 'Amina K.'], ['Household 12', 'Household 12'], ['', '']].filter(([i, w]) => nmShort(i) !== w);
   if (nm.length) { console.error('selftest (names) failed', nm); process.exit(1); }
   const fin = finalize({ hh_story_people: [{ hh: 'c1', 'Name (First + Last)': 'Amina Khalil', Gender: 'Female', n: 1 }] }).hh_story_people[0];
   if (fin['Name (First + Last)'] !== 'Amina K.') { console.error('selftest (name column) failed', fin); process.exit(1); }

@@ -722,6 +722,12 @@
         "field": "item_weight_kg",
         "form": "Item Selection",
         "label": "weight_kg"
+      },
+      {
+        "aggregation": "SUM",
+        "field": "item_prod_hr",
+        "form": "Item Selection",
+        "label": "make_hrs"
       }
     ],
     "rows": [
@@ -748,6 +754,62 @@
       },
       {
         "field": "project_code_calc",
+        "form": "In-Kind Assistance"
+      }
+    ]
+  },
+  "items_ship": {
+    "tool": "pivot",
+    "measures": [
+      {
+        "aggregation": "SUM",
+        "field": "item_fmv",
+        "form": "Item Selection",
+        "label": "value_usd"
+      },
+      {
+        "aggregation": "SUM",
+        "field": "item_count",
+        "form": "Item Selection",
+        "label": "items"
+      },
+      {
+        "aggregation": "SUM",
+        "field": "item_weight_kg",
+        "form": "Item Selection",
+        "label": "weight_kg"
+      },
+      {
+        "aggregation": "SUM",
+        "field": "item_prod_hr",
+        "form": "Item Selection",
+        "label": "make_hrs"
+      }
+    ],
+    "rows": [
+      {
+        "dateLevel": "YEAR",
+        "field": "date",
+        "form": "In-Kind Assistance"
+      },
+      {
+        "field": "dist_country",
+        "form": "In-Kind Assistance"
+      },
+      {
+        "field": "item_category",
+        "form": "Item Selection"
+      },
+      {
+        "field": "item_source",
+        "form": "Item Selection"
+      },
+      {
+        "field": "item_name",
+        "form": "Item"
+      },
+      {
+        "field": "dist_ship_kind",
         "form": "In-Kind Assistance"
       }
     ]
@@ -1326,6 +1388,28 @@
       {
         "field": "displace_stage_name",
         "form": "Displacement Stage"
+      }
+    ]
+  },
+  "visit_families": {
+    "tool": "pivot",
+    "measures": [
+      {
+        "aggregation": "COUNT_DISTINCT",
+        "field": "ct6i14pmm7wkko154",
+        "form": "Household Visit",
+        "label": "families"
+      },
+      {
+        "aggregation": "COUNT",
+        "form": "Household Visit",
+        "label": "visits"
+      }
+    ],
+    "rows": [
+      {
+        "field": "project_code",
+        "form": "Project"
       }
     ]
   }
